@@ -1,0 +1,13 @@
+# Files gcloud won't upload when deploying with --source
+.git
+.gitignore
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+workout_data.csv
+sql/
+scripts/
+docs/

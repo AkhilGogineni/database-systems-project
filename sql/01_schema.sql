@@ -91,13 +91,17 @@ CREATE TABLE AlsoWorks (
 );
 
 
--- ExerciseInstruction(exercise_id, instruction)   -- multivalued attribute
+-- ExerciseInstruction(exercise_id, instruction, step_number)   -- multivalued attribute
+-- step_number keeps the steps in order (rows have no order of their own)
 CREATE TABLE ExerciseInstruction (
     exercise_id  INT           NOT NULL,
     instruction  VARCHAR(255)  NOT NULL,
+    step_number  INT           NOT NULL,
     PRIMARY KEY (exercise_id, instruction),
+    UNIQUE (exercise_id, step_number),
     CONSTRAINT fk_instruction_exercise FOREIGN KEY (exercise_id)
-        REFERENCES Exercise (exercise_id) ON DELETE CASCADE
+        REFERENCES Exercise (exercise_id) ON DELETE CASCADE,
+    CONSTRAINT chk_instruction_step CHECK (step_number >= 1)
 );
 
 

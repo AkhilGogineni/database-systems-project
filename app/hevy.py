@@ -1,7 +1,6 @@
 """Reading and writing workout CSVs in the Hevy export format.
 
-Plain Python with no Flask or database code, so both the app (app/csv_io.py)
-and the seed generator (scripts/generate_data.py) can use it.
+Plain Python with no Flask or database code; app/csv_io.py handles the database side.
 """
 import csv
 import io

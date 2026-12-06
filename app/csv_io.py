@@ -81,6 +81,9 @@ def save_workouts(workouts):
     cache, created = {}, []
     unit = g.user["weight_unit"]
     with transaction():
+        # Lock this user's row so two imports at once (a double-click or refresh) run one after
+        # the other; otherwise both pass the duplicate check before either has saved anything.
+        query_one("SELECT user_id FROM `User` WHERE user_id = %s FOR UPDATE", (g.user["user_id"],))
         for workout in workouts:
             label = f"Workout starting {workout['start']:%Y-%m-%d %H:%M}"
             duplicate = query_one(

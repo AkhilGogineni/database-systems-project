@@ -5,7 +5,8 @@
 -- In the app, each @variable below is a ? placeholder in a prepared
 -- statement. Here they are set to real values so the whole file can be run
 -- top to bottom as a test:
---   Part 1 (RETRIEVE) reads the generated data for user 1.
+--   Part 1 (RETRIEVE) reads the data of user 1 (the first registered account;
+--   03_data.sql seeds only the exercise library, so register one first).
 --   Part 2 (ADD / UPDATE / DELETE) walks a brand-new demo user through every
 --   write the app makes, then deletes the account, so the database ends up
 --   exactly as it started.
@@ -22,7 +23,7 @@ SET @routine_id = (SELECT MIN(routine_id) FROM Routine WHERE user_id = @user_id)
 -- ---------- Account ----------
 
 -- R1. Log in: fetch the account by username or email (app checks the bcrypt hash)
-SET @login = 'akhil.gogineni';
+SET @login = (SELECT username FROM `User` WHERE user_id = @user_id);
 SELECT user_id, username, password, weight_unit
 FROM `User`
 WHERE username = @login OR email = @login;
@@ -98,7 +99,8 @@ ORDER BY mg.name;
 -- R9. Exercise detail page: instructions
 SELECT instruction
 FROM ExerciseInstruction
-WHERE exercise_id = @exercise_id;
+WHERE exercise_id = @exercise_id
+ORDER BY step_number;
 
 -- R10. My custom exercises
 SELECT e.exercise_id, e.name, mg.name AS primary_muscle, e.equipment, c.created_at
@@ -353,10 +355,10 @@ INSERT INTO CustomExercise (exercise_id, user_id)
 VALUES (@custom_id, @demo_id);
 INSERT INTO AlsoWorks (exercise_id, muscle_group_id)
 SELECT @custom_id, muscle_group_id FROM MuscleGroup WHERE name IN ('Chest', 'Triceps');
-INSERT INTO ExerciseInstruction (exercise_id, instruction) VALUES
-(@custom_id, 'Wedge one end of a barbell into a landmine attachment.'),
-(@custom_id, 'Press the loaded end up and forward until your arm is straight.'),
-(@custom_id, 'Lower under control and repeat.');
+INSERT INTO ExerciseInstruction (exercise_id, instruction, step_number) VALUES
+(@custom_id, 'Wedge one end of a barbell into a landmine attachment.', 1),
+(@custom_id, 'Press the loaded end up and forward until your arm is straight.', 2),
+(@custom_id, 'Lower under control and repeat.', 3);
 COMMIT;
 
 -- U3. Edit my custom exercise (only if I own it)

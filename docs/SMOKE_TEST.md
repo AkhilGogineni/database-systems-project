@@ -1,7 +1,7 @@
 # Smoke test checklist
 
 Run this before the demo against the shared Cloud SQL database with the app using `lite_app`.
-Log in as `akhil.gogineni` / `Password123!` unless a step says otherwise.
+Sign up for account A and import a Hevy CSV export on Import / Export so there is history to test with. Sign up for account B in a private window for the multi-user steps.
 
 ## Accounts and returning users
 - [ ] Logged out, open `/history`: you are sent to the login page.
@@ -53,8 +53,8 @@ Log in as `akhil.gogineni` / `Password123!` unless a step says otherwise.
 - [ ] Routine: adding target sets of 50 shows "Target sets must be between 1 and 20." (CHECK).
 
 ## Multiple users and security
-- [ ] Log in as `akhil.gogineni` in one browser and `jacksons998` in another (or a private window). Log sets in both at the same time; both save.
-- [ ] As `jacksons998`, open a workout URL that belongs to `akhil.gogineni` (for example `/history/<id>`): "That page doesn't exist or isn't yours." (404).
+- [ ] Log in as account A in one browser and account B in another (or a private window). Log sets in both at the same time; both save.
+- [ ] As account B, open a workout URL that belongs to account A (for example `/history/<id>`): "That page doesn't exist or isn't yours." (404).
 - [ ] Any form submitted without its CSRF token is rejected (400).
 - [ ] As `lite_app` in the mysql client, `DELETE FROM `User`` and `DROP TABLE MuscleGroup` are denied.
 - [ ] As `pranav` or `william`, `DELETE FROM Workout ...` is denied (REVOKE), but SELECT and UPDATE work.

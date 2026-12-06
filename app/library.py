@@ -79,8 +79,8 @@ def detail(exercise_id):
         "JOIN MuscleGroup mg ON mg.muscle_group_id = a.muscle_group_id "
         "WHERE a.exercise_id = %s ORDER BY mg.name",
         (exercise_id,))
-    instructions = query("SELECT instruction FROM ExerciseInstruction WHERE exercise_id = %s",
-                         (exercise_id,))
+    instructions = query("SELECT instruction FROM ExerciseInstruction WHERE exercise_id = %s "
+                         "ORDER BY step_number", (exercise_id,))
     return render_template("library/detail.html", exercise=exercise, secondary=secondary,
                            instructions=instructions)
 
@@ -123,9 +123,9 @@ def new_exercise():
                 for muscle_id in set(secondary):
                     execute("INSERT INTO AlsoWorks (exercise_id, muscle_group_id) VALUES (%s, %s)",
                             (exercise_id, muscle_id))
-                for step in steps:
-                    execute("INSERT INTO ExerciseInstruction (exercise_id, instruction) VALUES (%s, %s)",
-                            (exercise_id, step))
+                for number, step in enumerate(steps, start=1):
+                    execute("INSERT INTO ExerciseInstruction (exercise_id, instruction, step_number) "
+                            "VALUES (%s, %s, %s)", (exercise_id, step, number))
         except pymysql.MySQLError as exc:
             flash(error_message(exc), "error")
             return render_template("library/new.html", muscles=muscles, form=form)

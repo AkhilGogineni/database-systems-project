@@ -11,7 +11,7 @@ MySQL 8 database on Google Cloud SQL.
 |---|---|
 | `sql/01_schema.sql` | The 11 tables with CHECK constraints |
 | `sql/02_advanced.sql` | Triggers and stored procedures |
-| `sql/03_data.sql` | Generated data (from `scripts/generate_data.py`) |
+| `sql/03_data.sql` | The shared exercise library (from `scripts/generate_data.py`); no users or workouts |
 | `sql/04_queries.sql` | Every query the app runs, written as plain SQL (Milestone 2) |
 | `sql/06_security.sql` | Roles, accounts, GRANT/REVOKE |
 | `scripts/setup_cloudsql.sh` | Creates the Cloud SQL instance and loads the SQL files |
@@ -70,20 +70,40 @@ python run.py
 
 Open http://127.0.0.1:5001.
 
-The demo account is `akhil.gogineni` with the password `Password123!`. Every generated user has that
-password, so you can log in as a second user (for example `jacksons998`) in another browser.
+No accounts are seeded. Click **Sign up** to make one, then load your history on **Import / Export**
+(a Hevy CSV export works). For a second user, sign up again in another browser or a private window.
 
 The app connects only as `lite_app`, the restricted account created by `06_security.sql`.
 
-## 3. Deploying to Cloud Run later (optional extra credit)
+## 3. Deploying to Cloud Run (optional extra credit)
 
-All settings come from environment variables, so deploying needs no code changes:
+The repo has a `Dockerfile` (gunicorn, 3 workers) and a `.gcloudignore`. All settings come from
+environment variables, so no code changes are needed. Run from the repo root, with the Cloud SQL
+instance from step 1 already set up. Replace `PROJECT_ID` and the `lite_app` password.
 
-1. Add a `Dockerfile` that installs `requirements.txt` and runs
-   `gunicorn -w 3 -b :$PORT run:app`.
-2. Run `gcloud run deploy lite --source . --add-cloudsql-instances PROJECT:REGION:lite-mysql`.
-3. Set these environment variables on the service:
-   - `SECRET_KEY`
-   - `DB_USER=lite_app`, `DB_PASS`, `DB_NAME=lite_db`
-   - `INSTANCE_UNIX_SOCKET=/cloudsql/PROJECT:REGION:lite-mysql`
-   - `SESSION_COOKIE_SECURE=1`
+```bash
+gcloud auth login
+gcloud config set project PROJECT_ID
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com \
+    secretmanager.googleapis.com sqladmin.googleapis.com
+
+CONN=$(gcloud sql instances describe lite-mysql --format='value(connectionName)')
+PROJECT_NUMBER=$(gcloud projects describe PROJECT_ID --format='value(projectNumber)')
+SA=$PROJECT_NUMBER-compute@developer.gserviceaccount.com    # the account Cloud Run runs as
+
+# Secrets live in Secret Manager, not in the service's plain environment variables
+python3 -c "import secrets; print(secrets.token_hex(32), end='')" | gcloud secrets create lite-secret-key --data-file=-
+printf '%s' 'THE_LITE_APP_PASSWORD' | gcloud secrets create lite-db-pass --data-file=-
+
+gcloud projects add-iam-policy-binding PROJECT_ID --member=serviceAccount:$SA --role=roles/cloudsql.client
+gcloud projects add-iam-policy-binding PROJECT_ID --member=serviceAccount:$SA --role=roles/secretmanager.secretAccessor
+
+gcloud run deploy lite --source . --region us-east4 --allow-unauthenticated \
+    --add-cloudsql-instances $CONN \
+    --set-env-vars DB_USER=lite_app,DB_NAME=lite_db,INSTANCE_UNIX_SOCKET=/cloudsql/$CONN,SESSION_COOKIE_SECURE=1 \
+    --set-secrets SECRET_KEY=lite-secret-key:latest,DB_PASS=lite-db-pass:latest
+```
+
+The last command builds the image with Cloud Build (answer "Y" if it asks to create an Artifact
+Registry repository) and prints the public `https://lite-....run.app` URL. To ship a new version,
+run only the `gcloud run deploy` command again. Logs: `gcloud run services logs read lite --region us-east4`.
