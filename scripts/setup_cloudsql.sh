@@ -4,7 +4,7 @@ set -euo pipefail
 : "${PROJECT_ID:?Set PROJECT_ID}"
 : "${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD}"
 : "${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}"
-: "${DEV_TEMP_PASSWORD:?Set DEV_TEMP_PASSWORD}"
+: "${ADMIN_DB_PASSWORD:?Set ADMIN_DB_PASSWORD}"
 REGION="${REGION:-us-east4}"
 INSTANCE="${INSTANCE:-lite-mysql}"
 PROXY_PORT="${PROXY_PORT:-3306}"
@@ -44,9 +44,9 @@ done
 
 echo "Loading 06_security.sql"
 sed -e "s/__APP_PASSWORD__/$APP_DB_PASSWORD/" \
-    -e "s/__DEV_TEMP_PASSWORD__/$DEV_TEMP_PASSWORD/g" \
+    -e "s/__ADMIN_PASSWORD__/$ADMIN_DB_PASSWORD/" \
     "$ROOT_DIR/sql/06_security.sql" | run_sql
 
 echo "Done. Put this in your .env to use the Auth Proxy:"
 echo "  DB_HOST=127.0.0.1  DB_PORT=$PROXY_PORT  DB_USER=lite_app  DB_NAME=lite_db"
-echo "Each teammate runs:  cloud-sql-proxy $CONNECTION_NAME --port 3306"
+echo "To connect, run:  cloud-sql-proxy $CONNECTION_NAME --port 3306"
