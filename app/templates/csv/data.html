@@ -24,7 +24,7 @@
     Upload a workout export from Hevy, or a file exported from Lite
     (<a href="{{ url_for('static', filename='sample_import.csv') }}" download>download a sample file</a>).
     Every row is checked first; if any row has a problem, nothing is imported.
-    Weights are read as pounds and converted to {{ g.user.weight_unit }} if needed. Exercises that aren't in the
+    Weights are read as pounds and converted to kilograms if your account uses kg. Exercises that aren't in the
     library are added as your own custom exercises. Workouts already in your history (same start time and title)
     are skipped.
   </p>
