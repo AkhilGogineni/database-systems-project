@@ -24,6 +24,7 @@ CHECK_MESSAGES = {
     "chk_set_duration": "Duration can't be negative.",
     "chk_set_rpe": "RPE must be between 1 and 10.",
     "chk_set_has_measurement": "A completed set needs reps, a duration, or a distance.",
+    "chk_instruction_step": "Instruction step numbers must be 1 or more.",
 }
 
 
