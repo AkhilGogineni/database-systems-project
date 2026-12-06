@@ -52,10 +52,13 @@ def load_logged_in_user():
             session.clear()
 
 
-def start_session(user_id):
+def start_session(user_id, new_account=False):
     session.clear()  # new session id on login prevents session fixation
     session.permanent = True
     session["user_id"] = user_id
+    if new_account:
+        # the home page greets this session with "Welcome" instead of "Welcome back"
+        session["new_account"] = True
 
 
 def safe_next(target):
@@ -104,7 +107,7 @@ def register():
             except pymysql.MySQLError as exc:
                 errors.append(error_message(exc))
             else:
-                start_session(cur.lastrowid)
+                start_session(cur.lastrowid, new_account=True)
                 flash("Welcome to Lite! Start by logging a workout or building a routine.", "success")
                 return redirect(url_for("history.home"))
 

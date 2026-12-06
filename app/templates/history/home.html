@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Home{% endblock %}
 {% block content %}
-<h1>Welcome back, {{ g.user.username }}</h1>
+<h1>{{ 'Welcome' if session.new_account else 'Welcome back' }}, {{ g.user.username }}</h1>
 
 {% if active %}
 <section class="card spread">
