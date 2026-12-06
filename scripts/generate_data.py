@@ -7,6 +7,10 @@ Generates sql/03_data.sql (INSERT statements for every table).
   (data is MIT licensed; we only use names, muscles, equipment, and English steps).
 - Users, custom exercises, routines, and ~7 months of workout logs are synthetic,
   modeled on common training programs with realistic weights and progressive overload.
+- User 1 (the demo account, akhil.gogineni) instead gets the real workout history in
+  scripts/source_data/workout_data.csv (a Hevy export), read with app/hevy.py the same way
+  the app's CSV import does. Exercises missing from the library become that user's
+  custom exercises. User 1 has no routines.
 - Output is deterministic (fixed random seed), so re-running gives the same file.
 
 Requires: pip install bcrypt
@@ -16,12 +20,17 @@ import datetime as dt
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import bcrypt
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "app"))
+import hevy  # noqa: E402  (app/hevy.py: the same Hevy CSV reader the import page uses)
+
 SOURCE = ROOT / "scripts" / "source_data" / "exercises_raw.json"
+DEMO_HISTORY = ROOT / "scripts" / "source_data" / "workout_data.csv"   # Akhil's real Hevy export
 OUTPUT = ROOT / "sql" / "03_data.sql"
 
 SEED = 4750
@@ -612,6 +621,55 @@ def make_workout(user, day, routine, adhoc, gap, in_progress=False):
 
 
 # ---------------------------------------------------------------------------
+# Demo account: real history from a Hevy export
+# ---------------------------------------------------------------------------
+def load_demo_history(user, all_workouts, exercises, also_works, instructions, custom_rows,
+                      muscle_id, next_ex_id):
+    """Swaps the demo user's synthetic data for DEMO_HISTORY. Everything is still generated
+    first and then dropped, so the random sequence (and every other user's data) is unchanged.
+    Mutates the lists in place and returns the next free exercise id."""
+    dropped = {row[0] for row in custom_rows if row[1] == user["id"]}
+    custom_rows[:] = [row for row in custom_rows if row[1] != user["id"]]
+    exercises[:] = [row for row in exercises if row[0] not in dropped]
+    also_works[:] = [row for row in also_works if row[0] not in dropped]
+    instructions[:] = [row for row in instructions if row[0] not in dropped]
+    all_workouts[:] = [w for w in all_workouts if w["user_id"] != user["id"]]
+    user["routines"] = []
+
+    workouts = hevy.read_csv(DEMO_HISTORY.read_text(encoding="utf-8-sig"))
+    user["unit"] = "lb"
+    user["created"] = min(w["start"] for w in workouts) - dt.timedelta(days=1)
+    others_custom = {row[0] for row in custom_rows}
+    by_name = {}
+    for ex_id, _, name, _ in exercises:
+        if ex_id not in others_custom:
+            by_name.setdefault(name, ex_id)
+
+    def exercise_id(name):
+        nonlocal next_ex_id
+        found = by_name.get(name) or by_name.get(hevy.LIBRARY_NAMES.get(name))
+        if found:
+            return found
+        exercises.append((next_ex_id, muscle_id[hevy.guess_muscle(name)], name, hevy.guess_equipment(name)))
+        custom_rows.append((next_ex_id, user["id"], user["created"]))
+        by_name[name] = next_ex_id
+        next_ex_id += 1
+        return next_ex_id - 1
+
+    for w in workouts:
+        all_workouts.append({
+            "user_id": user["id"], "routine_id": None, "title": w["title"], "description": w["description"],
+            "start": w["start"], "end": w["end"] or w["start"],
+            "exercises": [{"exercise_id": exercise_id(e["name"]), "notes": e["notes"], "superset": e["superset"],
+                           "sets": [{"type": s["set_type"], "weight": s["weight_lbs"], "reps": s["reps"],
+                                     "distance": s["distance_m"], "duration": s["duration_seconds"],
+                                     "rpe": s["rpe"], "completed": True} for s in e["sets"]]}
+                          for e in w["exercises"]],
+        })
+    return next_ex_id
+
+
+# ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
 def main():
@@ -657,6 +715,8 @@ def main():
         lifting = [r for r in u["routines"] if not r["cardio"]]
         all_workouts.append(make_workout(u, NOW.date(), rng.choice(lifting), None, 0, in_progress=True))
 
+    next_ex_id = load_demo_history(users[0], all_workouts, exercises, also_works, instructions,
+                                   custom_rows, muscle_id, next_ex_id)
     all_workouts.sort(key=lambda w: w["start"])
 
     user_rows = [(u["id"], u["username"], u["email"], u["password"], u["first"], u["last"], u["phone"],
@@ -702,6 +762,7 @@ def main():
         "--",
         "-- Exercise library: https://github.com/hasaneyldrm/exercises-dataset (MIT)",
         "-- Users / routines / workout logs: synthetic, realistic training data",
+        "-- User 1 (akhil.gogineni): real workout history from scripts/source_data/workout_data.csv",
         f"-- All generated users have the password: {SEED_PASSWORD.decode()} (stored as bcrypt hashes)",
         "--",
         "-- Row counts:",

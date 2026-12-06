@@ -1,7 +1,7 @@
-workout_start,workout_end,workout_title,exercise_order,exercise,set_number,set_type,weight,weight_unit,reps,distance_m,duration_seconds,rpe,completed
-2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,1,Barbell Full Squat,1,warmup,135,lb,8,,,,true
-2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,1,Barbell Full Squat,2,normal,225,lb,5,,,8,true
-2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,1,Barbell Full Squat,3,normal,225,lb,5,,,8.5,true
-2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,2,Lever Leg Extension,1,normal,50,kg,12,,,,true
-2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,2,Lever Leg Extension,2,normal,50,kg,10,,,,true
-2026-09-17 07:30,2026-09-17 08:00,Morning Run,1,Run,1,normal,,,,5000,1680,,true
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_lbs","reps","distance_miles","duration_seconds","rpe"
+"Imported Leg Day","15 Sep 2026, 18:00","15 Sep 2026, 19:05","","Squat (Barbell)",,"",0,"warmup",135,8,,,
+"Imported Leg Day","15 Sep 2026, 18:00","15 Sep 2026, 19:05","","Squat (Barbell)",,"",1,"normal",225,5,,,8
+"Imported Leg Day","15 Sep 2026, 18:00","15 Sep 2026, 19:05","","Squat (Barbell)",,"",2,"normal",225,5,,,8.5
+"Imported Leg Day","15 Sep 2026, 18:00","15 Sep 2026, 19:05","","Leg Extension (Machine)",,"Seat on notch 4",0,"normal",110,12,,,
+"Imported Leg Day","15 Sep 2026, 18:00","15 Sep 2026, 19:05","","Leg Extension (Machine)",,"Seat on notch 4",1,"normal",110,10,,,
+"Morning Run","17 Sep 2026, 07:30","17 Sep 2026, 08:00","","Run",,"",0,"normal",,,3.1,1680,

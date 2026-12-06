@@ -41,8 +41,9 @@ Log in as `akhil.gogineni` / `Password123!` unless a step says otherwise.
 - [ ] Exercises: search "press" and filter by muscle group and equipment; page through results.
 - [ ] History: filter by a date range and switch between newest and oldest first.
 - [ ] Import / Export: download the CSV export.
-- [ ] Import `app/static/sample_import.csv`: 2 workouts are added. Import it again: both are skipped as duplicates.
-- [ ] Import a CSV with a negative duration: "Nothing was imported. Row N: Duration can't be negative."
+- [ ] Import `app/static/sample_import.csv` (Hevy format): 2 workouts are added (Hevy names like "Squat (Barbell)" map to library exercises). Import it again: both are skipped as duplicates.
+- [ ] Export, then re-import the exported file: every workout is skipped as a duplicate (round trip works).
+- [ ] Import a CSV with a negative duration: "Nothing was imported. Workout starting ...: Duration can't be negative."
 
 ## Database constraints shown in the UI
 - [ ] Workout page: a weight of -5 shows "Weight can't be negative." (CHECK).
