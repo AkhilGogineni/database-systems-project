@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h1>{{ profile.username }}</h1>
+<section class="card">
+  <p><strong>Email:</strong> {{ profile.email }}</p>
+  <p><strong>Member since:</strong> {{ profile.created_at.strftime('%b %d, %Y') }}</p>
+  <p><strong>Workouts finished:</strong> {{ profile.total_workouts }}</p>
+  <p><strong>Last workout:</strong> {{ profile.last_workout.strftime('%b %d, %Y') if profile.last_workout else '-' }}</p>
+</section>
+
+<section class="card">
+  <h2>Edit profile</h2>
+  <form method="post" action="{{ url_for('profile.edit') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row field">
+      <div>
+        <label for="first_name">First name</label>
+        <input id="first_name" name="first_name" maxlength="50" value="{{ profile.first_name or '' }}">
+      </div>
+      <div>
+        <label for="last_name">Last name</label>
+        <input id="last_name" name="last_name" maxlength="50" value="{{ profile.last_name or '' }}">
+      </div>
+    </div>
+    <div class="row field">
+      <div>
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" maxlength="20" value="{{ profile.phone or '' }}">
+      </div>
+      <div>
+        <label for="weight_unit">Weight unit</label>
+        <select id="weight_unit" name="weight_unit">
+          <option value="lb" {% if profile.weight_unit == 'lb' %}selected{% endif %}>lb</option>
+          <option value="kg" {% if profile.weight_unit == 'kg' %}selected{% endif %}>kg</option>
+        </select>
+      </div>
+    </div>
+    <button>Save</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Delete account</h2>
+  <p class="muted small">This permanently deletes your account, workouts, routines, and custom exercises.</p>
+  <form method="post" action="{{ url_for('profile.delete_account') }}"
+        onsubmit="return confirm('Permanently delete your account and all of your data?')" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label for="password">Confirm with your password</label>
+      <input id="password" type="password" name="password" required autocomplete="current-password">
+    </div>
+    <div class="fit"><button class="danger">Delete my account</button></div>
+  </form>
+</section>
+{% endblock %}

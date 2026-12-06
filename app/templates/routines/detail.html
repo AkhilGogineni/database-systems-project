@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}{{ routine.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('routines.list_routines') }}">&larr; My routines</a></p>
+<div class="spread">
+  <h1>{{ routine.name }}</h1>
+  <form method="post" action="{{ url_for('workouts.start_from_routine', routine_id=routine.routine_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button>Start this routine</button>
+  </form>
+</div>
+{% if routine.notes %}<p class="muted">{{ routine.notes }}</p>{% endif %}
+
+<section class="card">
+  <h2>Exercises</h2>
+  {% if items %}
+  <table>
+    <tr><th>#</th><th>Exercise</th><th>Muscle</th><th>Target</th><th></th></tr>
+    {% for i in items %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><a href="{{ url_for('library.detail', exercise_id=i.exercise_id) }}">{{ i.name }}</a></td>
+      <td>{{ i.primary_muscle }}</td>
+      <td>{{ i.target_sets or '-' }} &times; {{ i.target_reps or '-' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('routines.remove_exercise', routine_id=routine.routine_id, exercise_id=i.exercise_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link small">Remove</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No exercises yet. Search below to add some.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Add an exercise</h2>
+  <form method="get" class="row">
+    <div><input name="q" value="{{ search }}" placeholder="Search exercises, e.g. squat"></div>
+    <div class="fit"><button class="secondary">Search</button></div>
+  </form>
+  {% if search %}
+  <table class="mt">
+    {% for e in results %}
+    <tr>
+      <td>{{ e.name }} <span class="muted small">{{ e.primary_muscle }}{% if e.equipment %} · {{ e.equipment }}{% endif %}</span></td>
+      <td>
+        <form method="post" action="{{ url_for('routines.add_exercise', routine_id=routine.routine_id) }}" class="row">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="exercise_id" value="{{ e.exercise_id }}">
+          <input name="target_sets" type="number" min="1" max="20" value="3" title="Target sets">
+          <input name="target_reps" type="number" min="1" max="100" value="10" title="Target reps">
+          <button class="small">Add</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td class="muted">No matches.</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Edit routine</h2>
+  <form method="post" action="{{ url_for('routines.edit', routine_id=routine.routine_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" required maxlength="100" value="{{ routine.name }}">
+    </div>
+    <div class="field">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" maxlength="2000">{{ routine.notes or '' }}</textarea>
+    </div>
+    <button>Save changes</button>
+  </form>
+  <form method="post" action="{{ url_for('routines.delete', routine_id=routine.routine_id) }}"
+        onsubmit="return confirm('Delete this routine? Past workouts stay in your history.')" class="mt">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="danger small">Delete routine</button>
+  </form>
+</section>
+{% endblock %}

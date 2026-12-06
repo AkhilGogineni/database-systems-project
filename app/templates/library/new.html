@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}New custom exercise{% endblock %}
+{% block content %}
+<section class="card narrow wide">
+  <h1>New custom exercise</h1>
+  <p class="muted small">Only you can see exercises you create.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" required maxlength="100" value="{{ form.get('name', '') }}">
+    </div>
+    <div class="row field">
+      <div>
+        <label for="primary">Primary muscle</label>
+        <select id="primary" name="primary_muscle_group_id" required>
+          <option value="">Choose...</option>
+          {% for m in muscles %}
+          <option value="{{ m.muscle_group_id }}" {% if form.get('primary_muscle_group_id') == m.muscle_group_id|string %}selected{% endif %}>{{ m.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="equipment">Equipment</label>
+        <input id="equipment" name="equipment" maxlength="50" value="{{ form.get('equipment', '') }}" placeholder="e.g. Dumbbell">
+      </div>
+    </div>
+    <div class="field">
+      <label>Also works (secondary muscles)</label>
+      <div class="checks">
+        {% for m in muscles %}
+        <label><input type="checkbox" name="secondary" value="{{ m.muscle_group_id }}"
+               {% if m.muscle_group_id|string in form.getlist('secondary') %}checked{% endif %}> {{ m.name }}</label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="field">
+      <label for="instructions">Instructions (one step per line)</label>
+      <textarea id="instructions" name="instructions">{{ form.get('instructions', '') }}</textarea>
+    </div>
+    <button>Create exercise</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Routines{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>My routines</h1>
+  <a class="button" href="{{ url_for('routines.new_routine') }}">+ New routine</a>
+</div>
+<section class="card">
+  {% if routines %}
+  <table>
+    <tr><th>Name</th><th>Exercises</th><th>Times done</th><th>Last done</th><th></th></tr>
+    {% for r in routines %}
+    <tr>
+      <td><a href="{{ url_for('routines.detail', routine_id=r.routine_id) }}">{{ r.name }}</a></td>
+      <td>{{ r.exercise_count }}</td>
+      <td>{{ r.times_performed }}</td>
+      <td>{{ r.last_performed.strftime('%b %d, %Y') if r.last_performed else '-' }}</td>
+      <td>
+        <form method="post" action="{{ url_for('workouts.start_from_routine', routine_id=r.routine_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="small">Start</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No routines yet. A routine is a saved list of exercises you can start a workout from.</p>
+  {% endif %}
+</section>
+{% endblock %}

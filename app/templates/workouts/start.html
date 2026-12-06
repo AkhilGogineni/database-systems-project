@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Start workout{% endblock %}
+{% block content %}
+<h1>Start a workout</h1>
+
+{% if active %}
+<section class="card spread">
+  <div>
+    <span class="pill live">In progress</span>
+    <strong>{{ active.title or 'Workout' }}</strong>
+    <span class="muted small">started {{ active.start_time.strftime('%b %d, %I:%M %p') }}</span>
+  </div>
+  <a class="button" href="{{ url_for('workouts.log', workout_id=active.workout_id) }}">Resume</a>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>Empty workout</h2>
+  <form method="post" action="{{ url_for('workouts.start_empty') }}" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label for="title">Title</label>
+      <input id="title" name="title" placeholder="e.g. Evening Lift" maxlength="100">
+    </div>
+    <div class="fit"><button>Start empty workout</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <div class="spread">
+    <h2>From a routine</h2>
+    <a href="{{ url_for('routines.new_routine') }}" class="small">+ New routine</a>
+  </div>
+  {% if routines %}
+  <table>
+    <tr><th>Routine</th><th>Exercises</th><th></th></tr>
+    {% for r in routines %}
+    <tr>
+      <td><a href="{{ url_for('routines.detail', routine_id=r.routine_id) }}">{{ r.name }}</a></td>
+      <td>{{ r.exercise_count }}</td>
+      <td>
+        <form method="post" action="{{ url_for('workouts.start_from_routine', routine_id=r.routine_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="small">Start</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">You don't have any routines yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

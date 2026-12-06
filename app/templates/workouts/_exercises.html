@@ -1,0 +1,43 @@
+{% for ex in exercises %}
+<div class="exercise-block">
+  <div class="spread">
+    <h2>{{ ex.position }}. <a href="{{ url_for('library.detail', exercise_id=ex.exercise_id) }}">{{ ex.name }}</a></h2>
+    <button class="link small" data-action
+            data-url="{{ url_for('workouts.delete_exercise', workout_id=workout_id, position=ex.position) }}"
+            data-confirm="Remove {{ ex.name }} and its sets?">Remove exercise</button>
+  </div>
+  {% if ex.notes %}<p class="muted small">{{ ex.notes }}</p>{% endif %}
+  <table>
+    <tr>
+      <th>Set</th><th>Type</th>
+      {% for f in ex.fields %}<th>{{ field_inputs[f][0] }}{% if f == 'weight' %} ({{ unit }}){% endif %}</th>{% endfor %}
+      <th>Done</th><th></th>
+    </tr>
+    {% for s in ex.sets %}
+    <tr class="set-row {% if s.completed %}done{% endif %}"
+        data-url="{{ url_for('workouts.update_set', workout_id=workout_id, position=ex.position, set_index=s.set_index) }}">
+      <td>{{ s.set_index }}</td>
+      <td>
+        <select name="set_type">
+          {% for t in set_types %}<option value="{{ t }}" {% if t == s.set_type %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>
+      </td>
+      {% for f in ex.fields %}
+      {% set label, step, min, max = field_inputs[f] %}
+      <td><input name="{{ f }}" type="number" step="{{ step }}" min="{{ min }}" {% if max %}max="{{ max }}"{% endif %}
+                 value="{{ s[f]|num }}" aria-label="{{ label }}"></td>
+      {% endfor %}
+      <td><input name="completed" type="checkbox" {% if s.completed %}checked{% endif %}></td>
+      <td>
+        <button class="link small" data-action
+                data-url="{{ url_for('workouts.delete_set', workout_id=workout_id, position=ex.position, set_index=s.set_index) }}">Delete</button>
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  <button class="secondary small" data-action
+          data-url="{{ url_for('workouts.add_set', workout_id=workout_id, position=ex.position) }}">+ Add set</button>
+</div>
+{% else %}
+<p class="muted">No exercises yet. Search below to add one.</p>
+{% endfor %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Error{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>Hmm.</h1>
+  <p>{{ message }}</p>
+  <p><a href="{{ url_for('history.home') }}">Back to home</a></p>
+</section>
+{% endblock %}

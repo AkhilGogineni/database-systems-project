@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}History{% endblock %}
+{% block content %}
+<h1>Workout history</h1>
+
+<section class="card">
+  <form method="get" class="row">
+    <div>
+      <label for="from">From</label>
+      <input id="from" type="date" name="from" value="{{ filters['from'] }}">
+    </div>
+    <div>
+      <label for="to">To</label>
+      <input id="to" type="date" name="to" value="{{ filters['to'] }}">
+    </div>
+    <div>
+      <label for="sort">Sort</label>
+      <select id="sort" name="sort">
+        <option value="newest" {% if filters.sort == 'newest' %}selected{% endif %}>Newest first</option>
+        <option value="oldest" {% if filters.sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+      </select>
+    </div>
+    <div class="fit"><button>Apply</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <table>
+    <tr><th>Date</th><th>Workout</th><th>Duration</th><th>Exercises</th><th>Sets</th><th>Volume ({{ g.user.weight_unit }})</th></tr>
+    {% for w in workouts %}
+    <tr>
+      <td>{{ w.start_time.strftime('%b %d, %Y') }}</td>
+      <td><a href="{{ url_for('history.detail', workout_id=w.workout_id) }}">{{ w.title or 'Workout' }}</a></td>
+      <td>{{ (w.duration_minutes ~ ' min') if w.duration_minutes is not none else 'in progress' }}</td>
+      <td>{{ w.exercises }}</td>
+      <td>{{ w.sets_completed }}</td>
+      <td>{{ "{:,.0f}".format(w.total_volume) }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6" class="muted">No workouts in this range.</td></tr>
+    {% endfor %}
+  </table>
+  <div class="pagination">
+    {% if page > 1 %}<a href="{{ url_for('history.history', page=page - 1, **filters) }}">&larr; Newer page</a>{% endif %}
+    <span class="muted small">Page {{ page }}</span>
+    {% if has_next %}<a href="{{ url_for('history.history', page=page + 1, **filters) }}">Next page &rarr;</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

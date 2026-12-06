@@ -387,6 +387,8 @@ def make_users():
             "pref_minutes": rng.choice([6 * 60 + 15, 7 * 60, 12 * 60, 17 * 60 + 30, 18 * 60 + 30, 20 * 60 + 15]),
             "progress": {}, "routines": [], "customs": [],
         })
+    # user 1 is the demo account; set after the loop so the random sequence (and all other data) is unchanged
+    users[0].update(username="akhil.gogineni", email="akhil.gogineni@gmail.com", first="Akhil", last="Gogineni")
     return users
 
 

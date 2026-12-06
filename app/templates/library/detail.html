@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise.name }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('library.exercises') }}">&larr; Exercise library</a></p>
+<section class="card">
+  <div class="spread">
+    <h1>{{ exercise.name }}</h1>
+    {% if exercise.created_by_user %}<span class="pill">custom</span>{% endif %}
+  </div>
+  <p><strong>Primary muscle:</strong> {{ exercise.primary_muscle }}</p>
+  <p><strong>Also works:</strong>
+    {% for m in secondary %}{{ m.name }}{% if not loop.last %}, {% endif %}{% else %}<span class="muted">-</span>{% endfor %}
+  </p>
+  <p><strong>Equipment:</strong> {{ exercise.equipment or '-' }}</p>
+
+  {% if instructions %}
+  <h2>Instructions</h2>
+  <ul>
+    {% for i in instructions %}<li>{{ i.instruction }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+
+  <p><a href="{{ url_for('history.exercise_history', exercise_id=exercise.exercise_id) }}">See my history with this exercise &rarr;</a></p>
+
+  {% if exercise.created_by_user %}
+  <form method="post" action="{{ url_for('library.delete', exercise_id=exercise.exercise_id) }}"
+        onsubmit="return confirm('Delete this custom exercise?')">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="danger small">Delete custom exercise</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

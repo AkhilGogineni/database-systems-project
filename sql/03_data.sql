@@ -11687,7 +11687,7 @@ INSERT INTO ExerciseInstruction (exercise_id, instruction) VALUES
 
 -- `User`: 38 rows
 INSERT INTO `User` (user_id, username, email, password, first_name, last_name, phone, weight_unit, created_at) VALUES
-(1, 'isabella.singh', 'isingh@icloud.com', '$2y$10$rvxxnNI/JZfPPcb.B2i4Yen8Axkl/e4iVUmpboAHmBzQ5qWRbTL6m', 'Isabella', 'Singh', '(571) 555-0174', 'lb', '2026-05-27 04:12:39'),
+(1, 'akhil.gogineni', 'akhil.gogineni@gmail.com', '$2y$10$rvxxnNI/JZfPPcb.B2i4Yen8Axkl/e4iVUmpboAHmBzQ5qWRbTL6m', 'Akhil', 'Gogineni', '(571) 555-0174', 'lb', '2026-05-27 04:12:39'),
 (2, 'jacksons998', 'jackson.smith@gmail.com', '$2y$10$14JgWj7ZU3QP/AjEXf6ePeHgdaQmahrqLaSr1CdpwkllYy3/iopNS', 'Jackson', 'Smith', '(434) 555-0184', 'lb', '2026-05-27 09:39:39'),
 (3, 'ellab225', 'emb1sy@virginia.edu', '$2y$10$hnFhex2Y0pT.P6MjA6eHGe8WBSKm6sGMtVx6O4OIpQ3.dFmV8EAwS', 'Ella', 'Brown', NULL, 'kg', '2026-04-14 09:27:49'),
 (4, 'mei_fit', 'mei.murphy@gmail.com', '$2y$10$tCJx/3nPYM7SJt.vjOzcfetRfY6NxL23uZlF98Vjr9KuKM49bTSiu', 'Mei', 'Murphy', NULL, 'lb', '2026-05-06 10:42:20'),

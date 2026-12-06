@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ exercise.name }} history{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('history.progress') }}">&larr; Progress</a></p>
+<h1>{{ exercise.name }}</h1>
+<section class="card">
+  {% if rows %}
+  <table>
+    <tr><th>Date</th><th>Top weight ({{ unit }})</th><th>Est. 1RM ({{ unit }})</th><th>Volume ({{ unit }})</th><th>Working sets</th></tr>
+    {% for r in rows %}
+    <tr>
+      <td><a href="{{ url_for('history.detail', workout_id=r.workout_id) }}">{{ r.workout_date.strftime('%b %d, %Y') }}</a></td>
+      <td>{{ r.top_weight|num or '-' }}</td>
+      <td>{{ r.est_one_rep_max|num or '-' }}</td>
+      <td>{{ "{:,.0f}".format(r.volume or 0) }}</td>
+      <td>{{ r.working_sets }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">You haven't completed any working sets of this exercise yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

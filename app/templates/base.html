@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Lite{% endblock %} · Lite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('history.home') }}">Lite</a>
+    {% macro nav(endpoint, label, match=()) -%}
+      <a href="{{ url_for(endpoint) }}"{% if request.endpoint == endpoint or request.endpoint in match %} class="active" aria-current="page"{% endif %}>{{ label }}</a>
+    {%- endmacro %}
+    {% if g.user %}
+    <nav>
+      {{ nav('history.home', 'Home') }}
+      {{ nav('workouts.start', 'Start workout', ('workouts.log',)) }}
+      {{ nav('history.history', 'History', ('history.detail',)) }}
+      {{ nav('history.progress', 'Progress', ('history.exercise_history',)) }}
+      <a href="{{ url_for('library.exercises') }}"{% if request.blueprint == 'library' %} class="active"{% endif %}>Exercises</a>
+      <a href="{{ url_for('routines.list_routines') }}"{% if request.blueprint == 'routines' %} class="active"{% endif %}>Routines</a>
+      {{ nav('csv_io.data_page', 'Import / Export') }}
+      <span class="nav-end">
+        <a href="{{ url_for('profile.view') }}"{% if request.blueprint == 'profile' %} class="active"{% endif %}>{{ g.user.username }}</a>
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="link">Log out</button>
+        </form>
+      </span>
+    </nav>
+    {% else %}
+    <nav>
+      <span class="nav-end">
+        {{ nav('auth.login', 'Log in') }}
+        <a class="nav-cta" href="{{ url_for('auth.register') }}">Sign up</a>
+      </span>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash {{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

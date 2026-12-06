@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}{{ workout.title or 'Workout' }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('history.history') }}">&larr; History</a></p>
+<div class="spread">
+  <h1>{{ workout.title or 'Workout' }}</h1>
+  <a class="button secondary" href="{{ url_for('workouts.log', workout_id=workout.workout_id) }}">
+    {{ 'Edit sets' if workout.end_time else 'Resume workout' }}
+  </a>
+</div>
+<p class="muted">
+  {{ workout.start_time.strftime('%A, %b %d, %Y at %I:%M %p') }}
+  {% if workout.end_time %}
+    · {{ ((workout.end_time - workout.start_time).total_seconds() // 60)|int }} min
+  {% else %}
+    · <span class="pill live">in progress</span>
+  {% endif %}
+  · volume {{ "{:,.0f}".format(volume) }} {{ unit }}
+</p>
+{% if workout.description %}<p>{{ workout.description }}</p>{% endif %}
+
+{% for ex in exercises %}
+<section class="card">
+  <div class="spread">
+    <h2>{{ ex.position }}. <a href="{{ url_for('library.detail', exercise_id=ex.exercise_id) }}">{{ ex.name }}</a></h2>
+    <a class="small" href="{{ url_for('history.detail', workout_id=workout.workout_id, swap=ex.position) }}#swap">Wrong exercise?</a>
+  </div>
+  {% if ex.notes %}<p class="muted small">{{ ex.notes }}</p>{% endif %}
+  <table>
+    <tr>
+      <th>Set</th><th>Type</th>
+      {% for f in ex.fields %}<th>{{ {'duration_seconds': 'Time', 'distance': 'Distance'}.get(f, field_inputs[f][0]) }}</th>{% endfor %}
+      <th>Done</th>
+    </tr>
+    {% for s in ex.sets %}
+    <tr class="set-row{% if s.completed %} done{% endif %}">
+      <td>{{ s.set_index }}</td>
+      <td>{{ s.set_type }}</td>
+      {% for f in ex.fields %}
+      <td>
+        {%- if s[f] is none %}-
+        {%- elif f == 'weight' %}{{ s.weight|num }} {{ unit }}
+        {%- elif f == 'duration_seconds' %}{{ s.duration_seconds|mmss }}
+        {%- elif f == 'distance' %}{{ s.distance|num }} m
+        {%- else %}{{ s[f]|num }}{% endif -%}
+      </td>
+      {% endfor %}
+      <td>{% if s.completed %}<span class="done-mark" aria-label="done">&#10003;</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  {% if swap == ex.position %}
+  <div id="swap" class="mt">
+    <form method="get" class="row">
+      <input type="hidden" name="swap" value="{{ ex.position }}">
+      <div><input name="q" value="{{ search }}" placeholder="Search for the exercise you actually did"></div>
+      <div class="fit"><button class="secondary">Search</button></div>
+    </form>
+    {% if search %}
+    <table>
+      {% for r in results %}
+      <tr>
+        <td>{{ r.name }} <span class="muted small">{{ r.primary_muscle }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('history.swap_exercise', workout_id=workout.workout_id, position=ex.position) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="exercise_id" value="{{ r.exercise_id }}">
+            <button class="small">Use this</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td class="muted">No matches.</td></tr>
+      {% endfor %}
+    </table>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% else %}
+<section class="card"><p class="muted">No exercises were logged in this workout.</p></section>
+{% endfor %}
+
+<section class="card">
+  <h2>Edit workout</h2>
+  <form method="post" action="{{ url_for('history.edit', workout_id=workout.workout_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row field">
+      <div>
+        <label for="title">Title</label>
+        <input id="title" name="title" maxlength="100" value="{{ workout.title or '' }}">
+      </div>
+      <div>
+        <label for="start_time">Start</label>
+        <input id="start_time" type="datetime-local" name="start_time" required
+               value="{{ workout.start_time.strftime('%Y-%m-%dT%H:%M') }}">
+      </div>
+      <div>
+        <label for="end_time">End</label>
+        <input id="end_time" type="datetime-local" name="end_time"
+               value="{{ workout.end_time.strftime('%Y-%m-%dT%H:%M') if workout.end_time else '' }}">
+      </div>
+    </div>
+    <button>Save changes</button>
+  </form>
+  <form method="post" action="{{ url_for('history.delete', workout_id=workout.workout_id) }}"
+        onsubmit="return confirm('Delete this workout and all of its sets?')" class="mt">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="danger small">Delete workout</button>
+  </form>
+</section>
+{% endblock %}

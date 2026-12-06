@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Exercises{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>Exercise library</h1>
+  <a class="button" href="{{ url_for('library.new_exercise') }}">+ Custom exercise</a>
+</div>
+
+<section class="card">
+  <form method="get" class="row">
+    <div>
+      <label for="q">Search</label>
+      <input id="q" name="q" value="{{ filters.q }}" placeholder="e.g. press">
+    </div>
+    <div>
+      <label for="muscle">Muscle group</label>
+      <select id="muscle" name="muscle">
+        <option value="">Any</option>
+        {% for m in muscles %}
+        <option value="{{ m.muscle_group_id }}" {% if m.muscle_group_id == filters.muscle %}selected{% endif %}>{{ m.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="equipment">Equipment</label>
+      <select id="equipment" name="equipment">
+        <option value="">Any</option>
+        {% for e in equipment_options %}
+        <option {% if e == filters.equipment %}selected{% endif %}>{{ e }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="fit"><button>Apply</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <table>
+    <tr><th>Name</th><th>Primary muscle</th><th>Equipment</th></tr>
+    {% for e in exercises %}
+    <tr>
+      <td>
+        <a href="{{ url_for('library.detail', exercise_id=e.exercise_id) }}">{{ e.name }}</a>
+        {% if e.is_custom %}<span class="pill">custom</span>{% endif %}
+      </td>
+      <td>{{ e.primary_muscle }}</td>
+      <td>{{ e.equipment or '-' }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3" class="muted">No exercises match those filters.</td></tr>
+    {% endfor %}
+  </table>
+  <div class="pagination">
+    {% if page > 1 %}<a href="{{ url_for('library.exercises', page=page - 1, **filters) }}">&larr; Previous</a>{% endif %}
+    <span class="muted small">Page {{ page }}</span>
+    {% if has_next %}<a href="{{ url_for('library.exercises', page=page + 1, **filters) }}">Next &rarr;</a>{% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>My custom exercises</h2>
+  {% if mine %}
+  <table>
+    <tr><th>Name</th><th>Primary muscle</th><th>Equipment</th><th>Created</th></tr>
+    {% for e in mine %}
+    <tr>
+      <td><a href="{{ url_for('library.detail', exercise_id=e.exercise_id) }}">{{ e.name }}</a></td>
+      <td>{{ e.primary_muscle }}</td>
+      <td>{{ e.equipment or '-' }}</td>
+      <td>{{ e.created_at.strftime('%b %d, %Y') }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">You haven't created any custom exercises.</p>
+  {% endif %}
+</section>
+{% endblock %}

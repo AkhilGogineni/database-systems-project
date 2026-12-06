@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}New routine{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>New routine</h1>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" name="name" required maxlength="100" value="{{ form.get('name', '') }}" placeholder="e.g. Push Day">
+    </div>
+    <div class="field">
+      <label for="notes">Notes (optional)</label>
+      <textarea id="notes" name="notes" maxlength="2000">{{ form.get('notes', '') }}</textarea>
+    </div>
+    <button>Create routine</button>
+  </form>
+</section>
+{% endblock %}

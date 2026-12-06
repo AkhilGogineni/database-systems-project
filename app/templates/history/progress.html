@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Progress{% endblock %}
+{% block content %}
+<h1>Progress</h1>
+<section class="card">
+  <p class="muted small">Pick an exercise to see your top weight, estimated 1-rep max, and volume each time you did it.</p>
+  {% if exercises %}
+  <table>
+    <tr><th>Exercise</th><th>Times done</th><th>Last done</th></tr>
+    {% for e in exercises %}
+    <tr>
+      <td><a href="{{ url_for('history.exercise_history', exercise_id=e.exercise_id) }}">{{ e.name }}</a></td>
+      <td>{{ e.times_performed }}</td>
+      <td>{{ e.last_performed.strftime('%b %d, %Y') }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">Log a workout to start tracking your progress.</p>
+  {% endif %}
+</section>
+{% endblock %}

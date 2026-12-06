@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Import / Export{% endblock %}
+{% block content %}
+<h1>Import / Export</h1>
+
+<section class="card">
+  <h2>Export workouts to CSV</h2>
+  <p class="muted small">One row per set from your finished workouts. Leave the dates blank to export everything.</p>
+  <form method="get" action="{{ url_for('csv_io.export') }}" class="row">
+    <div>
+      <label for="from">From</label>
+      <input id="from" type="date" name="from">
+    </div>
+    <div>
+      <label for="to">To</label>
+      <input id="to" type="date" name="to">
+    </div>
+    <div class="fit"><button>Download CSV</button></div>
+  </form></section>
+
+<section class="card">
+  <h2>Import workouts from CSV</h2>
+  <p class="muted small">
+    Use the same columns as the export (<a href="{{ url_for('static', filename='sample_import.csv') }}" download>download a sample file</a>).
+    Every row is checked first; if any row has a problem, nothing is imported.
+    Weights in a different unit are converted to {{ g.user.weight_unit }}. Workouts already in your history
+    (same start time and title) are skipped.
+  </p>
+  <form method="post" action="{{ url_for('csv_io.import_csv') }}" enctype="multipart/form-data" class="row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div><input type="file" name="file" accept=".csv,text/csv" required></div>
+    <div class="fit"><button>Import</button></div>
+  </form>
+  <p class="muted small">Columns: {{ columns|join(', ') }}</p>
+</section>
+{% endblock %}

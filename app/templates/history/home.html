@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>Welcome back, {{ g.user.username }}</h1>
+
+{% if active %}
+<section class="card spread">
+  <div>
+    <span class="pill live">In progress</span>
+    <strong>{{ active.title or 'Workout' }}</strong>
+    <span class="muted small">{{ active.minutes_elapsed }} min so far</span>
+  </div>
+  <a class="button" href="{{ url_for('workouts.log', workout_id=active.workout_id) }}">Resume workout</a>
+</section>
+{% else %}
+<section class="card spread">
+  <span>Ready to train?</span>
+  <a class="button" href="{{ url_for('workouts.start') }}">Start a workout</a>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="spread">
+    <h2>Recent workouts</h2>
+    <a href="{{ url_for('history.history') }}" class="small">All history &rarr;</a>
+  </div>
+  {% if recent %}
+  <table>
+    <tr><th>Date</th><th>Workout</th><th>Duration</th><th>Sets</th><th>Volume ({{ g.user.weight_unit }})</th></tr>
+    {% for w in recent %}
+    <tr>
+      <td>{{ w.start_time.strftime('%b %d, %Y') }}</td>
+      <td><a href="{{ url_for('history.detail', workout_id=w.workout_id) }}">{{ w.title or 'Workout' }}</a></td>
+      <td>{{ (w.duration_minutes ~ ' min') if w.duration_minutes is not none else 'in progress' }}</td>
+      <td>{{ w.sets_completed }}</td>
+      <td>{{ "{:,.0f}".format(w.total_volume) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">No workouts yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+workout_start,workout_end,workout_title,exercise_order,exercise,set_number,set_type,weight,weight_unit,reps,distance_m,duration_seconds,rpe,completed
+2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,1,Barbell Full Squat,1,warmup,135,lb,8,,,,true
+2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,1,Barbell Full Squat,2,normal,225,lb,5,,,8,true
+2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,1,Barbell Full Squat,3,normal,225,lb,5,,,8.5,true
+2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,2,Lever Leg Extension,1,normal,50,kg,12,,,,true
+2026-09-15 18:00,2026-09-15 19:05,Imported Leg Day,2,Lever Leg Extension,2,normal,50,kg,10,,,,true
+2026-09-17 07:30,2026-09-17 08:00,Morning Run,1,Run,1,normal,,,,5000,1680,,true

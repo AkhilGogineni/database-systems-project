@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}{{ workout.title or 'Workout' }}{% endblock %}
+{% block content %}
+<div class="spread">
+  <h1>{{ workout.title or 'Workout' }}</h1>
+  {% if workout.end_time %}
+    <a href="{{ url_for('history.detail', workout_id=workout.workout_id) }}">Back to workout summary</a>
+  {% else %}
+    <span class="pill live">In progress since {{ workout.start_time.strftime('%I:%M %p') }}</span>
+  {% endif %}
+</div>
+<p id="status" class="small muted"></p>
+
+<section class="card" id="workout" data-workout-id="{{ workout.workout_id }}">
+  <div id="exercises">
+    {% include "workouts/_exercises.html" %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Add an exercise</h2>
+  <form id="search-form" class="row">
+    <div><input id="exercise-search" placeholder="Search exercises, e.g. bench, squat, curl" autocomplete="off"></div>
+    <div class="fit"><button class="secondary">Search</button></div>
+  </form>
+  <ul id="search-results" class="search-results"></ul>
+</section>
+
+{% if not workout.end_time %}
+<section class="card">
+  <h2>Finish</h2>
+  <form method="post" action="{{ url_for('workouts.finish', workout_id=workout.workout_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="field">
+      <label for="description">Notes (optional)</label>
+      <textarea id="description" name="description" maxlength="2000" placeholder="How did it go?"></textarea>
+    </div>
+    <button>Finish workout</button>
+  </form>
+  <form method="post" action="{{ url_for('history.delete', workout_id=workout.workout_id) }}"
+        onsubmit="return confirm('Discard this workout and everything logged in it?')" class="mt">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="link danger-link">Discard workout</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='workout.js') }}"></script>
+{% endblock %}

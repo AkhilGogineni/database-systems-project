@@ -22,7 +22,7 @@ SET @routine_id = (SELECT MIN(routine_id) FROM Routine WHERE user_id = @user_id)
 -- ---------- Account ----------
 
 -- R1. Log in: fetch the account by username or email (app checks the bcrypt hash)
-SET @login = 'isabella.singh';
+SET @login = 'akhil.gogineni';
 SELECT user_id, username, password, weight_unit
 FROM `User`
 WHERE username = @login OR email = @login;
