@@ -2,30 +2,36 @@
 -- Part 1 reads user 1's data (register an account first). Part 2 runs every write
 -- on a demo user, then deletes it, leaving the database as it started.
 
+-- test values for the parameters the read queries below share
 SET @user_id = 1;
 SET @exercise_id = 25;
 SET @routine_id = (SELECT MIN(routine_id) FROM Routine WHERE user_id = @user_id);
 
+-- log in: look up an account by username or email
 SET @login = (SELECT username FROM `User` WHERE user_id = @user_id);
 SELECT user_id, username, password, weight_unit
 FROM `User`
 WHERE username = @login OR email = @login;
 
+-- profile page: account details plus workout count and last workout date
 SELECT u.username, u.email, u.first_name, u.last_name, u.phone, u.weight_unit, u.created_at,
        (SELECT COUNT(*) FROM Workout w WHERE w.user_id = u.user_id AND w.end_time IS NOT NULL) AS total_workouts,
        (SELECT MAX(w.start_time) FROM Workout w WHERE w.user_id = u.user_id) AS last_workout
 FROM `User` u
 WHERE u.user_id = @user_id;
 
+-- list all muscle groups for the filter dropdown
 SELECT muscle_group_id, name
 FROM MuscleGroup
 ORDER BY name;
 
+-- list the distinct equipment types for the filter dropdown
 SELECT DISTINCT equipment
 FROM Exercise
 WHERE equipment IS NOT NULL
 ORDER BY equipment;
 
+-- exercise search: filter by name, muscle group and equipment, one page at a time
 SET @search = 'press';
 SET @muscle_group_id = (SELECT muscle_group_id FROM MuscleGroup WHERE name = 'Chest');
 SET @equipment = NULL;
@@ -41,6 +47,7 @@ WHERE (c.user_id IS NULL OR c.user_id = @user_id)
 ORDER BY e.name
 LIMIT 25 OFFSET 0;
 
+-- exercises that work a muscle group, as primary or secondary
 SELECT e.exercise_id, e.name, 'primary' AS role
 FROM Exercise e
 LEFT JOIN CustomExercise c ON c.exercise_id = e.exercise_id
@@ -56,6 +63,7 @@ WHERE a.muscle_group_id = @muscle_group_id
 ORDER BY role, name
 LIMIT 25;
 
+-- exercise detail: name, primary muscle, equipment and creator
 SELECT e.exercise_id, e.name, mg.name AS primary_muscle, e.equipment,
        c.user_id AS created_by_user, c.created_at
 FROM Exercise e
@@ -63,17 +71,20 @@ JOIN MuscleGroup mg ON mg.muscle_group_id = e.primary_muscle_group_id
 LEFT JOIN CustomExercise c ON c.exercise_id = e.exercise_id
 WHERE e.exercise_id = @exercise_id;
 
+-- secondary muscle groups for an exercise
 SELECT mg.muscle_group_id, mg.name
 FROM AlsoWorks a
 JOIN MuscleGroup mg ON mg.muscle_group_id = a.muscle_group_id
 WHERE a.exercise_id = @exercise_id
 ORDER BY mg.name;
 
+-- instruction steps for an exercise, in order
 SELECT instruction
 FROM ExerciseInstruction
 WHERE exercise_id = @exercise_id
 ORDER BY step_number;
 
+-- the user's custom exercises, newest first
 SELECT e.exercise_id, e.name, mg.name AS primary_muscle, e.equipment, c.created_at
 FROM CustomExercise c
 JOIN Exercise e ON e.exercise_id = c.exercise_id
@@ -81,6 +92,7 @@ JOIN MuscleGroup mg ON mg.muscle_group_id = e.primary_muscle_group_id
 WHERE c.user_id = @user_id
 ORDER BY c.created_at DESC;
 
+-- the user's routines with exercise count and usage stats
 SELECT r.routine_id, r.name, r.notes,
        (SELECT COUNT(*) FROM Has h WHERE h.routine_id = r.routine_id) AS exercise_count,
        (SELECT COUNT(*) FROM Workout w WHERE w.routine_id = r.routine_id) AS times_performed,
@@ -89,6 +101,7 @@ FROM Routine r
 WHERE r.user_id = @user_id
 ORDER BY r.name;
 
+-- the exercises in one routine, in order, with their targets
 SELECT h.position, e.exercise_id, e.name, mg.name AS primary_muscle, h.target_sets, h.target_reps
 FROM Has h
 JOIN Exercise e ON e.exercise_id = h.exercise_id
@@ -96,6 +109,7 @@ JOIN MuscleGroup mg ON mg.muscle_group_id = e.primary_muscle_group_id
 WHERE h.routine_id = @routine_id
 ORDER BY h.position;
 
+-- per-routine averages of duration, volume and sets across finished workouts
 SELECT r.routine_id, r.name,
        COUNT(*) AS times_performed,
        ROUND(AVG(TIMESTAMPDIFF(MINUTE, w.start_time, w.end_time))) AS avg_minutes,
@@ -116,6 +130,7 @@ WHERE r.user_id = @user_id
 GROUP BY r.routine_id, r.name
 ORDER BY avg_volume DESC;
 
+-- workout history in a date range, with duration, sets and volume
 SET @from_date = '2026-09-01';
 SET @to_date = '2026-10-23';
 SELECT w.workout_id, w.title, w.start_time, w.end_time,
@@ -133,6 +148,7 @@ WHERE w.user_id = @user_id
 GROUP BY w.workout_id, w.title, w.start_time, w.end_time
 ORDER BY w.start_time DESC;
 
+-- calendar view: workouts in a date range, oldest first
 SELECT w.workout_id, w.title, w.start_time, w.end_time,
        TIMESTAMPDIFF(MINUTE, w.start_time, w.end_time) AS duration_minutes
 FROM Workout w
@@ -141,6 +157,7 @@ WHERE w.user_id = @user_id
   AND w.start_time < DATE_ADD(@to_date, INTERVAL 1 DAY)
 ORDER BY w.start_time ASC;
 
+-- full detail of one workout: every exercise and set
 SET @workout_id = (SELECT MAX(workout_id) FROM Workout WHERE user_id = @user_id AND end_time IS NOT NULL);
 SELECT w.title, w.description, w.start_time, w.end_time,
        we.position, e.name AS exercise, we.notes, we.superset_id,
@@ -153,6 +170,7 @@ WHERE w.workout_id = @workout_id
   AND w.user_id = @user_id
 ORDER BY we.position, s.set_index;
 
+-- the user's in-progress workout, if there is one
 SELECT workout_id, title, start_time,
        TIMESTAMPDIFF(MINUTE, start_time, NOW()) AS minutes_elapsed
 FROM Workout
@@ -161,6 +179,7 @@ WHERE user_id = @user_id
 ORDER BY start_time DESC
 LIMIT 1;
 
+-- progress for one exercise: top weight, estimated 1RM and volume per workout
 SELECT w.workout_id, DATE(w.start_time) AS workout_date,
        MAX(s.weight) AS top_weight,
        ROUND(MAX(s.weight * (1 + s.reps / 30)), 1) AS est_one_rep_max,
@@ -176,6 +195,7 @@ WHERE w.user_id = @user_id
 GROUP BY w.workout_id, w.start_time
 ORDER BY w.start_time;
 
+-- sets from the last finished workout that included this exercise
 SELECT s.set_index, s.set_type, s.weight, s.reps, s.distance, s.duration_seconds
 FROM WorkoutExercise we
 JOIN `Set` s ON s.workout_id = we.workout_id AND s.position = we.position
@@ -190,6 +210,7 @@ WHERE we.exercise_id = @exercise_id
                        LIMIT 1)
 ORDER BY s.set_index;
 
+-- personal records for every exercise the user has done
 SELECT e.exercise_id, e.name,
        MAX(s.weight) AS heaviest_weight,
        ROUND(MAX(s.weight * (1 + s.reps / 30)), 1) AS best_est_one_rep_max,
@@ -205,6 +226,7 @@ WHERE w.user_id = @user_id
 GROUP BY e.exercise_id, e.name
 ORDER BY times_performed DESC, e.name;
 
+-- weekly totals for the last 12 weeks
 SELECT DATE_SUB(DATE(w.start_time), INTERVAL WEEKDAY(w.start_time) DAY) AS week_start,
        COUNT(DISTINCT w.workout_id) AS workouts,
        SUM(s.completed) AS sets_completed,
@@ -218,6 +240,7 @@ WHERE w.user_id = @user_id
 GROUP BY week_start
 ORDER BY week_start DESC;
 
+-- working sets per muscle group over the last 30 days
 SELECT mg.name AS muscle_group, COUNT(*) AS working_sets
 FROM Workout w
 JOIN WorkoutExercise we ON we.workout_id = w.workout_id
@@ -231,6 +254,7 @@ WHERE w.user_id = @user_id
 GROUP BY mg.muscle_group_id, mg.name
 ORDER BY working_sets DESC;
 
+-- CSV export: every set of finished workouts in a date range
 SELECT DATE_FORMAT(w.start_time, '%Y-%m-%d %H:%i') AS workout_start,
        DATE_FORMAT(w.end_time, '%Y-%m-%d %H:%i') AS workout_end,
        w.title AS workout_title,
@@ -249,6 +273,7 @@ WHERE w.user_id = @user_id
   AND w.start_time < DATE_ADD(@to_date, INTERVAL 1 DAY)
 ORDER BY w.start_time, we.position, s.set_index;
 
+-- CSV export: every routine and its exercises
 SELECT r.name AS routine, h.position, e.name AS exercise, h.target_sets, h.target_reps
 FROM Routine r
 JOIN Has h ON h.routine_id = r.routine_id
@@ -256,30 +281,36 @@ JOIN Exercise e ON e.exercise_id = h.exercise_id
 WHERE r.user_id = @user_id
 ORDER BY r.name, h.position;
 
+-- registration: check whether the username or email is already taken
 SET @new_username = 'demo_lifter';
 SET @new_email = 'demo.lifter@virginia.edu';
 SELECT COUNT(*) AS already_taken
 FROM `User`
 WHERE username = @new_username OR email = @new_email;
 
+-- registration: create the account
 INSERT INTO `User` (username, email, password, first_name, last_name, phone, weight_unit)
 VALUES (@new_username, @new_email,
         '$2y$10$ZWqBPL2S/Ss0qSy8nZTxzOIIAmORiMGokbkJvq5wNVg6nrbb6wU/G',
         'Demo', 'Lifter', '(434) 555-0100', 'lb');
 SET @demo_id = LAST_INSERT_ID();
 
+-- edit profile: update name, phone and weight unit
 UPDATE `User`
 SET first_name = 'Dana', last_name = 'Lifter', phone = NULL, weight_unit = 'kg'
 WHERE user_id = @demo_id;
 
+-- change the password
 UPDATE `User`
 SET password = '$2y$10$DZKxqlk.jheEYdMZ4t1vCujn4b1RTHqJfhIzRzD.K1nTyPShpC3Jy'
 WHERE user_id = @demo_id;
 
+-- count the user's custom exercises
 SELECT COUNT(*) AS my_custom_exercises
 FROM CustomExercise
 WHERE user_id = @demo_id;
 
+-- create a custom exercise with its owner, secondary muscles and steps in one transaction
 START TRANSACTION;
 INSERT INTO Exercise (primary_muscle_group_id, name, equipment)
 VALUES ((SELECT muscle_group_id FROM MuscleGroup WHERE name = 'Shoulders'), 'Landmine Press', 'Barbell');
@@ -294,98 +325,120 @@ INSERT INTO ExerciseInstruction (exercise_id, instruction, step_number) VALUES
 (@custom_id, 'Lower under control and repeat.', 3);
 COMMIT;
 
+-- rename a custom exercise the user owns
 UPDATE Exercise
 SET name = 'Half-Kneeling Landmine Press', equipment = 'Barbell'
 WHERE exercise_id = @custom_id
   AND exercise_id IN (SELECT exercise_id FROM CustomExercise WHERE user_id = @demo_id);
 
+-- replace a custom exercise's secondary muscle groups
 DELETE FROM AlsoWorks WHERE exercise_id = @custom_id;
 INSERT INTO AlsoWorks (exercise_id, muscle_group_id)
 SELECT @custom_id, muscle_group_id FROM MuscleGroup WHERE name IN ('Chest', 'Triceps', 'Abs');
 
+-- edit one instruction step
 UPDATE ExerciseInstruction
 SET instruction = 'Lower slowly to your shoulder and repeat.'
 WHERE exercise_id = @custom_id
   AND instruction = 'Lower under control and repeat.';
 
+-- create a routine
 INSERT INTO Routine (user_id, name, notes)
 VALUES (@demo_id, 'Push Day', 'Rest 2 min between sets.');
 SET @demo_routine_id = LAST_INSERT_ID();
 
+-- add exercises to a routine at given positions
 INSERT INTO Has (routine_id, exercise_id, position, target_sets, target_reps) VALUES
 (@demo_routine_id, 25, 1, 3, 8),
 (@demo_routine_id, 334, 2, 3, 12);
 
+-- append an exercise to the end of a routine
 INSERT INTO Has (routine_id, exercise_id, position, target_sets, target_reps)
 SELECT @demo_routine_id, @custom_id, COALESCE(MAX(position), 0) + 1, 3, 10
 FROM Has
 WHERE routine_id = @demo_routine_id;
 
+-- rename a routine and update its notes
 UPDATE Routine
 SET name = 'Push Day (Heavy)', notes = 'Rest 2-3 min between sets.'
 WHERE routine_id = @demo_routine_id AND user_id = @demo_id;
 
+-- change an exercise's targets within a routine
 UPDATE Has
 SET target_sets = 4, target_reps = 6
 WHERE routine_id = @demo_routine_id AND exercise_id = 25;
 
+-- start an empty workout
 INSERT INTO Workout (user_id, title, start_time)
 VALUES (@demo_id, 'Evening Lift', NOW());
 SET @demo_workout_id = LAST_INSERT_ID();
 
+-- add an exercise to the end of the workout
 INSERT INTO WorkoutExercise (workout_id, position, exercise_id)
 SELECT @demo_workout_id, COALESCE(MAX(position), 0) + 1, 25
 FROM WorkoutExercise
 WHERE workout_id = @demo_workout_id;
 
+-- add a second exercise to the end of the workout
 INSERT INTO WorkoutExercise (workout_id, position, exercise_id)
 SELECT @demo_workout_id, COALESCE(MAX(position), 0) + 1, 294
 FROM WorkoutExercise
 WHERE workout_id = @demo_workout_id;
 
+-- log a warmup set after the exercise's last set
 INSERT INTO `Set` (workout_id, position, set_index, set_type, weight, reps, rpe, completed)
 SELECT @demo_workout_id, 1, COALESCE(MAX(set_index), 0) + 1, 'warmup', 45, 10, NULL, TRUE
 FROM `Set` WHERE workout_id = @demo_workout_id AND position = 1;
 
+-- log a completed working set
 INSERT INTO `Set` (workout_id, position, set_index, set_type, weight, reps, rpe, completed)
 SELECT @demo_workout_id, 1, COALESCE(MAX(set_index), 0) + 1, 'normal', 60, 8, 7.5, TRUE
 FROM `Set` WHERE workout_id = @demo_workout_id AND position = 1;
 
+-- log a set that is not completed yet
 INSERT INTO `Set` (workout_id, position, set_index, set_type, weight, reps, rpe, completed)
 SELECT @demo_workout_id, 1, COALESCE(MAX(set_index), 0) + 1, 'normal', 60, 7, 8.5, FALSE
 FROM `Set` WHERE workout_id = @demo_workout_id AND position = 1;
 
+-- log several sets at once
 INSERT INTO `Set` (workout_id, position, set_index, set_type, weight, reps, completed) VALUES
 (@demo_workout_id, 2, 1, 'normal', 12, 12, TRUE),
 (@demo_workout_id, 2, 2, 'normal', 12, 10, TRUE);
 
+-- edit a set and mark it complete
 UPDATE `Set`
 SET weight = 62.5, reps = 8, rpe = 9, completed = TRUE
 WHERE workout_id = @demo_workout_id AND position = 1 AND set_index = 3;
 
+-- swap the exercise at a workout position
 UPDATE WorkoutExercise
 SET exercise_id = 313
 WHERE workout_id = @demo_workout_id AND position = 2;
 
+-- add notes to a workout exercise
 UPDATE WorkoutExercise
 SET notes = 'Paused each rep on the chest'
 WHERE workout_id = @demo_workout_id AND position = 1;
 
+-- group two exercises into a superset
 UPDATE WorkoutExercise
 SET superset_id = 1
 WHERE workout_id = @demo_workout_id AND position IN (1, 2);
 
+-- finish the workout: set the end time and description
 UPDATE Workout
 SET end_time = DATE_ADD(start_time, INTERVAL 55 MINUTE),
     description = 'Felt strong today.'
 WHERE workout_id = @demo_workout_id AND user_id = @demo_id;
 
+-- edit a workout's title and times
 UPDATE Workout
 SET start_time = DATE_SUB(start_time, INTERVAL 1 DAY),
     end_time = DATE_SUB(end_time, INTERVAL 1 DAY),
     title = 'Upper Body'
 WHERE workout_id = @demo_workout_id AND user_id = @demo_id;
 
+-- show the workout's exercises and sets after the edits
 SELECT we.position, e.name, we.notes, we.superset_id, s.set_index, s.set_type, s.weight, s.reps, s.rpe, s.completed
 FROM WorkoutExercise we
 JOIN Exercise e ON e.exercise_id = we.exercise_id
@@ -393,6 +446,7 @@ JOIN `Set` s ON s.workout_id = we.workout_id AND s.position = we.position
 WHERE we.workout_id = @demo_workout_id
 ORDER BY we.position, s.set_index;
 
+-- start a workout from a routine with the stored procedure, then show the prefilled sets
 CALL start_workout_from_routine(@demo_id, @demo_routine_id, @routine_workout_id);
 SELECT we.position, e.name, s.set_index, s.weight AS prefilled_weight, s.reps AS target_reps, s.completed
 FROM WorkoutExercise we
@@ -401,6 +455,7 @@ JOIN `Set` s ON s.workout_id = we.workout_id AND s.position = we.position
 WHERE we.workout_id = @routine_workout_id
 ORDER BY we.position, s.set_index;
 
+-- CSV import: resolve an exercise name to an ID, preferring the user's custom exercise
 SET @csv_exercise = 'Barbell Full Squat';
 SELECT e.exercise_id
 FROM Exercise e
@@ -410,6 +465,7 @@ WHERE e.name = @csv_exercise
 ORDER BY c.user_id IS NULL, e.exercise_id
 LIMIT 1;
 
+-- CSV import: create a routine and its exercises in one transaction
 START TRANSACTION;
 INSERT INTO Routine (user_id, name, notes)
 VALUES (@demo_id, 'Imported Leg Day', 'Imported from CSV');
@@ -432,6 +488,7 @@ ORDER BY c.user_id IS NULL, e.exercise_id
 LIMIT 1;
 COMMIT;
 
+-- CSV import: create a finished workout and its sets in one transaction
 START TRANSACTION;
 INSERT INTO Workout (user_id, routine_id, title, start_time, end_time)
 VALUES (@demo_id, NULL, 'Imported Workout', '2026-09-15 18:00:00', '2026-09-15 19:05:00');
@@ -451,30 +508,39 @@ INSERT INTO `Set` (workout_id, position, set_index, set_type, weight, reps, rpe,
 (@imported_workout_id, 1, 3, 'normal', 100, 5, 9, TRUE);
 COMMIT;
 
+-- delete a single set
 DELETE FROM `Set`
 WHERE workout_id = @demo_workout_id AND position = 1 AND set_index = 1;
 
+-- remove an exercise from a workout
 DELETE FROM WorkoutExercise
 WHERE workout_id = @demo_workout_id AND position = 2;
 
+-- delete a workout (its exercises and sets cascade)
 DELETE FROM Workout
 WHERE workout_id = @demo_workout_id AND user_id = @demo_id;
 
+-- delete the workout that was started from the routine
 DELETE FROM Workout
 WHERE workout_id = @routine_workout_id AND user_id = @demo_id;
 
+-- remove an exercise from a routine
 DELETE FROM Has
 WHERE routine_id = @demo_routine_id AND exercise_id = 334;
 
+-- delete a custom exercise the user owns
 DELETE FROM Exercise
 WHERE exercise_id = @custom_id
   AND exercise_id IN (SELECT exercise_id FROM CustomExercise WHERE user_id = @demo_id);
 
+-- delete a routine
 DELETE FROM Routine
 WHERE routine_id = @demo_routine_id AND user_id = @demo_id;
 
+-- delete the demo account and everything it owns with the stored procedure
 CALL delete_user_account(@demo_id);
 
+-- confirm nothing belonging to the demo user is left
 SELECT (SELECT COUNT(*) FROM `User` WHERE user_id = @demo_id) AS users_left,
        (SELECT COUNT(*) FROM Workout WHERE user_id = @demo_id) AS workouts_left,
        (SELECT COUNT(*) FROM Routine WHERE user_id = @demo_id) AS routines_left,

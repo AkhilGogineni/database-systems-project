@@ -1,6 +1,7 @@
 -- Defines the triggers that enforce data rules and the stored procedures the app calls.
 -- Run after 01_schema.sql and before 03_data.sql, so the triggers validate the seed rows.
 
+-- drop existing triggers and procedures so this file can be re-run
 DROP TRIGGER IF EXISTS trg_we_custom_exercise_owner_ins;
 DROP TRIGGER IF EXISTS trg_we_custom_exercise_owner_upd;
 DROP TRIGGER IF EXISTS trg_has_custom_exercise_owner;
@@ -10,6 +11,7 @@ DROP PROCEDURE IF EXISTS delete_user_account;
 
 DELIMITER //
 
+-- trigger: block adding another user's custom exercise to a workout
 CREATE TRIGGER trg_we_custom_exercise_owner_ins
 BEFORE INSERT ON WorkoutExercise
 FOR EACH ROW
@@ -24,6 +26,7 @@ BEGIN
     END IF;
 END //
 
+-- trigger: run the same ownership check when a workout exercise is changed
 CREATE TRIGGER trg_we_custom_exercise_owner_upd
 BEFORE UPDATE ON WorkoutExercise
 FOR EACH ROW
@@ -38,6 +41,7 @@ BEGIN
     END IF;
 END //
 
+-- trigger: block adding another user's custom exercise to a routine
 CREATE TRIGGER trg_has_custom_exercise_owner
 BEFORE INSERT ON Has
 FOR EACH ROW
@@ -52,6 +56,7 @@ BEGIN
     END IF;
 END //
 
+-- trigger: stop a secondary muscle group from repeating the exercise's primary one
 CREATE TRIGGER trg_alsoworks_not_primary
 BEFORE INSERT ON AlsoWorks
 FOR EACH ROW
@@ -65,6 +70,7 @@ BEGIN
     END IF;
 END //
 
+-- procedure: start a workout from a routine, prefilling sets with target reps and last-used weights
 CREATE PROCEDURE start_workout_from_routine(
     IN  p_user_id     INT,
     IN  p_routine_id  INT,
@@ -125,6 +131,7 @@ BEGIN
     COMMIT;
 END //
 
+-- procedure: delete a user and all their workouts, routines and custom exercises in one transaction
 CREATE PROCEDURE delete_user_account(IN p_user_id INT)
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION

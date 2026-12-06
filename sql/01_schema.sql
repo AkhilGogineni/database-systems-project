@@ -2,6 +2,7 @@
 -- Run inside the project database after 00_setup.sql.
 -- `Set` is a reserved word in MySQL, so it is always written in backticks.
 
+-- drop existing tables, children first, so the schema can be rebuilt cleanly
 DROP TABLE IF EXISTS `Set`;
 DROP TABLE IF EXISTS WorkoutExercise;
 DROP TABLE IF EXISTS Has;
@@ -14,6 +15,7 @@ DROP TABLE IF EXISTS Exercise;
 DROP TABLE IF EXISTS MuscleGroup;
 DROP TABLE IF EXISTS `User`;
 
+-- User: an account with a unique username and email and a lb/kg weight preference
 CREATE TABLE `User` (
     user_id      INT           NOT NULL AUTO_INCREMENT,
     username     VARCHAR(30)   NOT NULL,
@@ -32,6 +34,7 @@ CREATE TABLE `User` (
     CONSTRAINT chk_user_email_format CHECK (email LIKE '%_@_%._%')
 );
 
+-- MuscleGroup: the fixed list of muscle groups an exercise can target
 CREATE TABLE MuscleGroup (
     muscle_group_id  INT          NOT NULL AUTO_INCREMENT,
     name             VARCHAR(50)  NOT NULL,
@@ -39,6 +42,7 @@ CREATE TABLE MuscleGroup (
     UNIQUE (name)
 );
 
+-- Exercise: every exercise, library or custom, with its primary muscle group and equipment
 CREATE TABLE Exercise (
     exercise_id              INT           NOT NULL AUTO_INCREMENT,
     primary_muscle_group_id  INT           NOT NULL,
@@ -49,6 +53,7 @@ CREATE TABLE Exercise (
         REFERENCES MuscleGroup (muscle_group_id)
 );
 
+-- CustomExercise: marks an exercise as user-created and records who owns it
 CREATE TABLE CustomExercise (
     exercise_id  INT       NOT NULL,
     user_id      INT       NOT NULL,
@@ -60,6 +65,7 @@ CREATE TABLE CustomExercise (
         REFERENCES `User` (user_id) ON DELETE CASCADE
 );
 
+-- AlsoWorks: the secondary muscle groups an exercise works
 CREATE TABLE AlsoWorks (
     exercise_id      INT  NOT NULL,
     muscle_group_id  INT  NOT NULL,
@@ -70,6 +76,7 @@ CREATE TABLE AlsoWorks (
         REFERENCES MuscleGroup (muscle_group_id) ON DELETE CASCADE
 );
 
+-- ExerciseInstruction: numbered how-to steps for an exercise
 CREATE TABLE ExerciseInstruction (
     exercise_id  INT           NOT NULL,
     instruction  VARCHAR(255)  NOT NULL,
@@ -81,6 +88,7 @@ CREATE TABLE ExerciseInstruction (
     CONSTRAINT chk_instruction_step CHECK (step_number >= 1)
 );
 
+-- Routine: a workout template a user saves
 CREATE TABLE Routine (
     routine_id  INT           NOT NULL AUTO_INCREMENT,
     user_id     INT           NOT NULL,
@@ -91,6 +99,7 @@ CREATE TABLE Routine (
         REFERENCES `User` (user_id) ON DELETE CASCADE
 );
 
+-- Has: the ordered exercises in a routine, with target sets and reps
 CREATE TABLE Has (
     routine_id   INT  NOT NULL,
     exercise_id  INT  NOT NULL,
@@ -108,6 +117,7 @@ CREATE TABLE Has (
     CONSTRAINT chk_has_target_reps CHECK (target_reps BETWEEN 1 AND 100)
 );
 
+-- Workout: one logged session, optionally started from a routine (NULL end_time means in progress)
 CREATE TABLE Workout (
     workout_id   INT           NOT NULL AUTO_INCREMENT,
     user_id      INT           NOT NULL,
@@ -124,6 +134,7 @@ CREATE TABLE Workout (
     CONSTRAINT chk_workout_times CHECK (end_time IS NULL OR end_time >= start_time)
 );
 
+-- WorkoutExercise: the ordered exercises in a workout, with notes and superset grouping
 CREATE TABLE WorkoutExercise (
     workout_id   INT  NOT NULL,
     position     INT  NOT NULL,
@@ -139,6 +150,7 @@ CREATE TABLE WorkoutExercise (
     CONSTRAINT chk_we_superset CHECK (superset_id >= 1)
 );
 
+-- Set: each set logged for a workout exercise (weight, reps, distance, time, RPE)
 CREATE TABLE `Set` (
     workout_id        INT           NOT NULL,
     position          INT           NOT NULL,
