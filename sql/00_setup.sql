@@ -1,10 +1,5 @@
--- =====================================================================
--- CS 4750 Project (Lite) - Milestone 2
--- 00_setup.sql : database setup
---
--- Skip the CREATE DATABASE line if your host already gave you a database
--- (e.g. the CS department server); just USE that database instead.
--- =====================================================================
+-- Creates the lite_db database and selects it. Run this before any other file.
+-- If your host already provides a database, skip CREATE DATABASE and USE yours.
 
 CREATE DATABASE IF NOT EXISTS lite_db;
 USE lite_db;

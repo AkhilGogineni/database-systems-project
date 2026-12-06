@@ -1,18 +1,6 @@
--- =====================================================================
--- CS 4750 Project (Lite) - Final Deliverable
--- 06_security.sql : database-level access control
---
--- Run as an administrator (Cloud SQL "root") after 01-03.
--- scripts/setup_cloudsql.sh replaces the __..._PASSWORD__ placeholders
--- so no real passwords are stored in the repository.
---
--- Roles
---   lite_admin_role : project lead (Akhil) - full control of lite_db
---   lite_dev_role   : developers (Pranav, William) - read and change data,
---                     run procedures; no schema changes, no deletes
---   lite_app_role   : the account the running web app uses on behalf of
---                     every end user - only the operations the app performs
--- =====================================================================
+-- Creates the admin, developer and app roles and users, each with least-privilege grants.
+-- Run as the Cloud SQL root user after 01-03. scripts/setup_cloudsql.sh fills in
+-- the __..._PASSWORD__ placeholders, so no real passwords are stored in the repo.
 
 CREATE ROLE IF NOT EXISTS 'lite_admin_role', 'lite_dev_role', 'lite_app_role';
 

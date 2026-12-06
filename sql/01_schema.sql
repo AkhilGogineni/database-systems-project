@@ -1,15 +1,6 @@
--- =====================================================================
--- CS 4750 Project - Milestone 2
--- 01_schema.sql : CREATE TABLE statements (all 11 tables from Milestone 1)
---
--- Run this first, inside your project database, e.g.
---   USE your_database_name;
---   SOURCE 01_schema.sql;
---
--- CHECK constraints (advanced SQL command #1) are declared inline below,
--- each with a name starting with chk_ so they are easy to find.
+-- Drops and recreates all 11 tables, with keys and inline CHECK constraints (chk_*).
+-- Run inside the project database after 00_setup.sql.
 -- `Set` is a reserved word in MySQL, so it is always written in backticks.
--- =====================================================================
 
 DROP TABLE IF EXISTS `Set`;
 DROP TABLE IF EXISTS WorkoutExercise;

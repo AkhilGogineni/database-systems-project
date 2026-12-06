@@ -1,15 +1,5 @@
--- =====================================================================
--- CS 4750 Project - Milestone 2
--- 02_advanced.sql : Triggers and stored procedures
---
--- Advanced SQL commands used by this project:
---   1. CHECK constraints  -> declared in 01_schema.sql (all named chk_...)
---   2. Triggers           -> this file
---   3. Stored procedures  -> this file
---
--- Run after 01_schema.sql and before 03_data.sql (the triggers also
--- validate every row the data script inserts).
--- =====================================================================
+-- Defines the triggers that enforce data rules and the stored procedures the app calls.
+-- Run after 01_schema.sql and before 03_data.sql, so the triggers validate the seed rows.
 
 DROP TRIGGER IF EXISTS trg_we_custom_exercise_owner_ins;
 DROP TRIGGER IF EXISTS trg_we_custom_exercise_owner_upd;

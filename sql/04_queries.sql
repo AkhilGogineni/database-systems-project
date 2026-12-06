@@ -1,16 +1,6 @@
--- =====================================================================
--- CS 4750 Project (Lite) - Milestone 2
--- 04_queries.sql : every SQL command the app uses
---
--- In the app, each @variable below is a ? placeholder in a prepared
--- statement. Here they are set to real values so the whole file can be run
--- top to bottom as a test:
---   Part 1 (RETRIEVE) reads the data of user 1 (the first registered account;
---   03_data.sql seeds only the exercise library, so register one first).
---   Part 2 (ADD / UPDATE / DELETE) walks a brand-new demo user through every
---   write the app makes, then deletes the account, so the database ends up
---   exactly as it started.
--- =====================================================================
+-- Every SQL command the app runs; each @variable stands in for a ? placeholder.
+-- Part 1 reads user 1's data (register an account first). Part 2 runs every write
+-- on a demo user, then deletes it, leaving the database as it started.
 
 SET @user_id = 1;
 SET @exercise_id = 25;
