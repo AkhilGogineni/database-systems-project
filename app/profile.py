@@ -44,7 +44,6 @@ def edit():
             execute("UPDATE `User` SET first_name = %s, last_name = %s, phone = %s, weight_unit = %s "
                     "WHERE user_id = %s",
                     (first_name, last_name, phone, weight_unit, g.user["user_id"]))
-            # weights are stored in the user's unit, so convert them when the unit changes
             if weight_unit != g.user["weight_unit"]:
                 factor = LB_PER_KG if weight_unit == "lb" else 1 / LB_PER_KG
                 execute("UPDATE `Set` s JOIN Workout w ON w.workout_id = s.workout_id "
@@ -65,7 +64,6 @@ def delete_account():
     if not check_password(request.form.get("password", ""), row["password"]):
         flash("Password is incorrect. Your account was not deleted.", "error")
         return redirect(url_for("profile.view"))
-    # the app account has no DELETE on `User`; the procedure removes everything the user owns
     execute("CALL delete_user_account(%s)", (g.user["user_id"],))
     session.clear()
     flash("Your account and all of your data were deleted.", "success")

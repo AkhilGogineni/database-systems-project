@@ -81,8 +81,6 @@ def save_workouts(workouts):
     cache, created = {}, []
     unit = g.user["weight_unit"]
     with transaction():
-        # Lock this user's row so two imports at once (a double-click or refresh) run one after
-        # the other; otherwise both pass the duplicate check before either has saved anything.
         query_one("SELECT user_id FROM `User` WHERE user_id = %s FOR UPDATE", (g.user["user_id"],))
         for workout in workouts:
             label = f"Workout starting {workout['start']:%Y-%m-%d %H:%M}"
@@ -93,7 +91,6 @@ def save_workouts(workouts):
                 skipped += 1
                 continue
             try:
-                # chk_workout_times rejects an end before the start
                 workout_id = execute(
                     "INSERT INTO Workout (user_id, title, description, start_time, end_time) "
                     "VALUES (%s, %s, %s, %s, %s)",
@@ -105,7 +102,6 @@ def save_workouts(workouts):
                             (workout_id, position, find_exercise(exercise["name"], cache, created),
                              exercise["notes"], exercise["superset"]))
                     for set_index, s in enumerate(exercise["sets"], start=1):
-                        # CHECK constraints reject negative values, bad set types, RPE outside 1-10, etc.
                         execute("INSERT INTO `Set` (workout_id, position, set_index, set_type, weight, reps, "
                                 "distance, duration_seconds, rpe, completed) "
                                 "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, TRUE)",

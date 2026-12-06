@@ -1,4 +1,3 @@
-# Files gcloud won't upload when deploying with --source
 .git
 .gitignore
 .env

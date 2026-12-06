@@ -20,11 +20,6 @@ DROP PROCEDURE IF EXISTS delete_user_account;
 
 DELIMITER //
 
--- ---------------------------------------------------------------------
--- TRIGGERS
--- A custom exercise is private to the user who created it, so it may only
--- be added to that user's own workouts and routines.
--- ---------------------------------------------------------------------
 CREATE TRIGGER trg_we_custom_exercise_owner_ins
 BEFORE INSERT ON WorkoutExercise
 FOR EACH ROW
@@ -67,7 +62,6 @@ BEGIN
     END IF;
 END //
 
--- A secondary muscle group (AlsoWorks) must differ from the exercise's primary muscle group.
 CREATE TRIGGER trg_alsoworks_not_primary
 BEFORE INSERT ON AlsoWorks
 FOR EACH ROW
@@ -81,17 +75,6 @@ BEGIN
     END IF;
 END //
 
-
--- ---------------------------------------------------------------------
--- STORED PROCEDURE: start_workout_from_routine
--- Creates a new in-progress Workout from one of the user's routines:
--- copies the routine's exercises (Has) into WorkoutExercise in the same
--- order, and creates target_sets empty sets per exercise, pre-filled with
--- the routine's target reps and the weight the user lifted last time.
---
--- Usage: CALL start_workout_from_routine(user_id, routine_id, @new_workout_id);
---        SELECT @new_workout_id;
--- ---------------------------------------------------------------------
 CREATE PROCEDURE start_workout_from_routine(
     IN  p_user_id     INT,
     IN  p_routine_id  INT,
@@ -152,16 +135,6 @@ BEGIN
     COMMIT;
 END //
 
-
--- ---------------------------------------------------------------------
--- STORED PROCEDURE: delete_user_account
--- Deletes a user and everything they own in one transaction.
--- Workouts/routines cascade on their own, but a user's custom exercises
--- live in Exercise (the parent of CustomExercise), so they must be
--- deleted explicitly or they would become visible to everyone.
---
--- Usage: CALL delete_user_account(user_id);
--- ---------------------------------------------------------------------
 CREATE PROCEDURE delete_user_account(IN p_user_id INT)
 BEGIN
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -172,8 +145,8 @@ BEGIN
 
     START TRANSACTION;
 
-    DELETE FROM Workout WHERE user_id = p_user_id;   -- cascades to WorkoutExercise and Set
-    DELETE FROM Routine WHERE user_id = p_user_id;   -- cascades to Has
+    DELETE FROM Workout WHERE user_id = p_user_id;
+    DELETE FROM Routine WHERE user_id = p_user_id;
 
     DELETE FROM Exercise
     WHERE exercise_id IN (SELECT exercise_id

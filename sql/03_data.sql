@@ -14,7 +14,6 @@
 -- =====================================================================
 
 START TRANSACTION;
--- MuscleGroup: 21 rows
 INSERT INTO MuscleGroup (muscle_group_id, name) VALUES
 (1, 'Abductors'),
 (2, 'Abs'),
@@ -38,7 +37,6 @@ INSERT INTO MuscleGroup (muscle_group_id, name) VALUES
 (20, 'Triceps'),
 (21, 'Upper Back');
 
--- Exercise: 1324 rows
 INSERT INTO Exercise (exercise_id, primary_muscle_group_id, name, equipment) VALUES
 (1, 2, '3/4 Sit-Up', 'Body Weight'),
 (2, 2, '45 Degrees Side Bend', 'Body Weight'),
@@ -1366,7 +1364,6 @@ INSERT INTO Exercise (exercise_id, primary_muscle_group_id, name, equipment) VAL
 (3888, 9, 'Dumbbell One Arm Snatch', 'Dumbbell'),
 (5201, 4, 'Dumbbell Waiter Biceps Curl', 'Dumbbell');
 
--- AlsoWorks: 2515 rows
 INSERT INTO AlsoWorks (exercise_id, muscle_group_id) VALUES
 (1, 11),
 (1, 13),
@@ -3886,7 +3883,6 @@ INSERT INTO AlsoWorks (exercise_id, muscle_group_id) VALUES
 (5201, 8),
 (5201, 18);
 
--- ExerciseInstruction: 7707 rows
 INSERT INTO ExerciseInstruction (exercise_id, instruction, step_number) VALUES
 (1, 'Lie flat on your back with your knees bent and feet flat on the ground.', 1),
 (1, 'Place your hands behind your head with your elbows pointing outwards.', 2),

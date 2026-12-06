@@ -11,7 +11,6 @@ bp = Blueprint("workouts", __name__)
 
 SET_TYPES = ("warmup", "normal", "dropset", "failure")
 SET_FIELDS = ("weight", "reps", "duration_seconds", "distance", "rpe")
-# label, input step, min, max
 FIELD_INPUTS = {
     "weight": ("Weight", "0.5", "0", None),
     "reps": ("Reps", "1", "0", None),
@@ -19,7 +18,6 @@ FIELD_INPUTS = {
     "distance": ("Dist (m)", "1", "0", None),
     "rpe": ("RPE", "0.5", "1", "10"),
 }
-# holds done for time; "Plank Tap Shoulder" and "Push-Up to Side Plank" are rep exercises
 TIMED_NAME = re.compile(r"^(?!.* to ).*(plank|hold|wall sit)$|\bl-sit\b")
 
 
@@ -50,7 +48,6 @@ def measurement_fields(name, muscle, equipment, sets):
         fields = {"reps", "rpe"}
     else:
         fields = {"weight", "reps", "rpe"}
-    # never hide something the user actually logged
     fields |= {f for s in sets if s["completed"] for f in SET_FIELDS if s[f] is not None}
     return [f for f in SET_FIELDS if f in fields]
 
@@ -100,9 +97,6 @@ def json_error(message, status=400):
     return jsonify(error=message), status
 
 
-# ---------------------------------------------------------------------------
-# Pages
-# ---------------------------------------------------------------------------
 @bp.route("/workouts/start")
 @login_required
 def start():
@@ -170,9 +164,6 @@ def finish(workout_id):
     return redirect(url_for("history.detail", workout_id=workout_id))
 
 
-# ---------------------------------------------------------------------------
-# JSON endpoints used by static/workout.js (page updates without reloading)
-# ---------------------------------------------------------------------------
 @bp.route("/api/exercises/search")
 @login_required
 def search_exercises():
@@ -202,7 +193,6 @@ def add_exercise(workout_id):
             position = query_one(
                 "SELECT COALESCE(MAX(position), 0) + 1 AS next FROM WorkoutExercise WHERE workout_id = %s",
                 (workout_id,))["next"]
-            # trg_we_custom_exercise_owner_ins rejects another user's custom exercise
             execute("INSERT INTO WorkoutExercise (workout_id, position, exercise_id) VALUES (%s, %s, %s)",
                     (workout_id, position, exercise_id))
             execute("INSERT INTO `Set` (workout_id, position, set_index, set_type, completed) "
@@ -221,7 +211,6 @@ def add_set(workout_id, position):
             if query_one("SELECT position FROM WorkoutExercise WHERE workout_id = %s AND position = %s",
                          (workout_id, position)) is None:
                 abort(404)
-            # new set starts with the same numbers as the previous one
             last = query_one(
                 "SELECT set_index, weight, reps, distance, duration_seconds FROM `Set` "
                 "WHERE workout_id = %s AND position = %s ORDER BY set_index DESC LIMIT 1",
@@ -259,7 +248,6 @@ def update_set(workout_id, position, set_index):
     except ValueError as exc:
         return json_error(str(exc))
     try:
-        # CHECK constraints (chk_set_*) reject negative or out-of-range values
         execute("UPDATE `Set` SET set_type = %s, weight = %s, reps = %s, distance = %s, "
                 "duration_seconds = %s, rpe = %s, completed = %s "
                 "WHERE workout_id = %s AND position = %s AND set_index = %s",
@@ -282,7 +270,6 @@ def delete_set(workout_id, position, set_index):
 @login_required
 def delete_exercise(workout_id, position):
     owned_workout(workout_id)
-    # its sets are removed by ON DELETE CASCADE
     execute("DELETE FROM WorkoutExercise WHERE workout_id = %s AND position = %s",
             (workout_id, position))
     return exercises_partial(workout_id)

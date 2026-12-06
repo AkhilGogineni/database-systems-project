@@ -53,16 +53,14 @@ def load_logged_in_user():
 
 
 def start_session(user_id, new_account=False):
-    session.clear()  # new session id on login prevents session fixation
+    session.clear()
     session.permanent = True
     session["user_id"] = user_id
     if new_account:
-        # the home page greets this session with "Welcome" instead of "Welcome back"
         session["new_account"] = True
 
 
 def safe_next(target):
-    # only allow redirects back into this site, never to another domain
     if target and target.startswith("/") and not target.startswith("//"):
         return target
     return url_for("history.home")
@@ -128,7 +126,6 @@ def login():
         if user and check_password(password, user["password"]):
             start_session(user["user_id"])
             return redirect(safe_next(request.args.get("next")))
-        # same message either way so attackers can't tell which usernames exist
         flash("Incorrect username/email or password.", "error")
     return render_template("auth/login.html")
 

@@ -5,7 +5,6 @@ from contextlib import contextmanager
 import pymysql
 from flask import current_app, g
 
-# Friendly messages for the CHECK constraints in sql/01_schema.sql
 CHECK_MESSAGES = {
     "chk_user_weight_unit": "Weight unit must be lb or kg.",
     "chk_user_username_len": "Username must be at least 3 characters.",
@@ -89,12 +88,12 @@ def error_message(exc):
     """Turns a MySQL error into a message that is safe to show users."""
     code = exc.args[0] if exc.args else None
     text = str(exc.args[1]) if len(exc.args) > 1 else ""
-    if code == 3819:  # CHECK constraint violated
+    if code == 3819:
         for name, message in CHECK_MESSAGES.items():
             if f"'{name}'" in text:
                 return message
         return "One of the values is out of range."
-    if code == 1644:  # SIGNAL from a trigger or stored procedure
+    if code == 1644:
         return text
     if code == 1062:
         return "That already exists."

@@ -11,7 +11,6 @@
 -- `Set` is a reserved word in MySQL, so it is always written in backticks.
 -- =====================================================================
 
--- Drop in child-to-parent order so the script can be re-run safely
 DROP TABLE IF EXISTS `Set`;
 DROP TABLE IF EXISTS WorkoutExercise;
 DROP TABLE IF EXISTS Has;
@@ -24,13 +23,11 @@ DROP TABLE IF EXISTS Exercise;
 DROP TABLE IF EXISTS MuscleGroup;
 DROP TABLE IF EXISTS `User`;
 
-
--- User(user_id, username, email, password, first_name, last_name, phone, weight_unit, created_at)
 CREATE TABLE `User` (
     user_id      INT           NOT NULL AUTO_INCREMENT,
     username     VARCHAR(30)   NOT NULL,
     email        VARCHAR(255)  NOT NULL,
-    password     VARCHAR(255)  NOT NULL,          -- bcrypt hash, never plain text
+    password     VARCHAR(255)  NOT NULL,
     first_name   VARCHAR(50),
     last_name    VARCHAR(50),
     phone        VARCHAR(20),
@@ -44,8 +41,6 @@ CREATE TABLE `User` (
     CONSTRAINT chk_user_email_format CHECK (email LIKE '%_@_%._%')
 );
 
-
--- MuscleGroup(muscle_group_id, name)
 CREATE TABLE MuscleGroup (
     muscle_group_id  INT          NOT NULL AUTO_INCREMENT,
     name             VARCHAR(50)  NOT NULL,
@@ -53,8 +48,6 @@ CREATE TABLE MuscleGroup (
     UNIQUE (name)
 );
 
-
--- Exercise(exercise_id, primary_muscle_group_id, name, equipment)
 CREATE TABLE Exercise (
     exercise_id              INT           NOT NULL AUTO_INCREMENT,
     primary_muscle_group_id  INT           NOT NULL,
@@ -65,8 +58,6 @@ CREATE TABLE Exercise (
         REFERENCES MuscleGroup (muscle_group_id)
 );
 
-
--- CustomExercise(exercise_id, user_id, created_at)   -- ISA subclass of Exercise
 CREATE TABLE CustomExercise (
     exercise_id  INT       NOT NULL,
     user_id      INT       NOT NULL,
@@ -78,8 +69,6 @@ CREATE TABLE CustomExercise (
         REFERENCES `User` (user_id) ON DELETE CASCADE
 );
 
-
--- AlsoWorks(exercise_id, muscle_group_id)   -- secondary muscle groups
 CREATE TABLE AlsoWorks (
     exercise_id      INT  NOT NULL,
     muscle_group_id  INT  NOT NULL,
@@ -90,9 +79,6 @@ CREATE TABLE AlsoWorks (
         REFERENCES MuscleGroup (muscle_group_id) ON DELETE CASCADE
 );
 
-
--- ExerciseInstruction(exercise_id, instruction, step_number)   -- multivalued attribute
--- step_number keeps the steps in order (rows have no order of their own)
 CREATE TABLE ExerciseInstruction (
     exercise_id  INT           NOT NULL,
     instruction  VARCHAR(255)  NOT NULL,
@@ -104,8 +90,6 @@ CREATE TABLE ExerciseInstruction (
     CONSTRAINT chk_instruction_step CHECK (step_number >= 1)
 );
 
-
--- Routine(routine_id, user_id, name, notes)
 CREATE TABLE Routine (
     routine_id  INT           NOT NULL AUTO_INCREMENT,
     user_id     INT           NOT NULL,
@@ -116,8 +100,6 @@ CREATE TABLE Routine (
         REFERENCES `User` (user_id) ON DELETE CASCADE
 );
 
-
--- Has(routine_id, exercise_id, position, target_sets, target_reps)
 CREATE TABLE Has (
     routine_id   INT  NOT NULL,
     exercise_id  INT  NOT NULL,
@@ -135,17 +117,14 @@ CREATE TABLE Has (
     CONSTRAINT chk_has_target_reps CHECK (target_reps BETWEEN 1 AND 100)
 );
 
-
--- Workout(workout_id, user_id, routine_id, title, description, start_time, end_time)
--- duration is a derived attribute: computed as end_time - start_time, not stored
 CREATE TABLE Workout (
     workout_id   INT           NOT NULL AUTO_INCREMENT,
     user_id      INT           NOT NULL,
-    routine_id   INT,                              -- NULL = ad-hoc workout
+    routine_id   INT,
     title        VARCHAR(100),
     description  TEXT,
     start_time   DATETIME      NOT NULL,
-    end_time     DATETIME,                         -- NULL = workout still in progress
+    end_time     DATETIME,
     PRIMARY KEY (workout_id),
     CONSTRAINT fk_workout_user FOREIGN KEY (user_id)
         REFERENCES `User` (user_id) ON DELETE CASCADE,
@@ -154,26 +133,21 @@ CREATE TABLE Workout (
     CONSTRAINT chk_workout_times CHECK (end_time IS NULL OR end_time >= start_time)
 );
 
-
--- WorkoutExercise(workout_id, position, exercise_id, notes, superset_id)   -- weak entity of Workout
 CREATE TABLE WorkoutExercise (
     workout_id   INT  NOT NULL,
     position     INT  NOT NULL,
     exercise_id  INT  NOT NULL,
     notes        TEXT,
-    superset_id  INT,                              -- exercises sharing a value are done as a superset
+    superset_id  INT,
     PRIMARY KEY (workout_id, position),
     CONSTRAINT fk_we_workout FOREIGN KEY (workout_id)
         REFERENCES Workout (workout_id) ON DELETE CASCADE,
     CONSTRAINT fk_we_exercise FOREIGN KEY (exercise_id)
-        REFERENCES Exercise (exercise_id),          -- RESTRICT: keep workout history intact
+        REFERENCES Exercise (exercise_id),
     CONSTRAINT chk_we_position CHECK (position >= 1),
     CONSTRAINT chk_we_superset CHECK (superset_id >= 1)
 );
 
-
--- Set(workout_id, position, set_index, set_type, weight, reps, distance, duration_seconds, rpe, completed)
--- weight is in the owner's User.weight_unit; distance is in meters
 CREATE TABLE `Set` (
     workout_id        INT           NOT NULL,
     position          INT           NOT NULL,

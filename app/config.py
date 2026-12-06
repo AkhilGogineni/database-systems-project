@@ -14,7 +14,6 @@ class Config:
     DB_NAME = os.environ.get("DB_NAME", "lite_db")
     DB_HOST = os.environ.get("DB_HOST", "127.0.0.1")
     DB_PORT = int(os.environ.get("DB_PORT", "3306"))
-    # Cloud Run connects to Cloud SQL through a unix socket instead of host/port
     INSTANCE_UNIX_SOCKET = os.environ.get("INSTANCE_UNIX_SOCKET")
 
     SESSION_COOKIE_HTTPONLY = True
@@ -22,4 +21,4 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
     PERMANENT_SESSION_LIFETIME = timedelta(hours=8)
 
-    MAX_CONTENT_LENGTH = 2 * 1024 * 1024  # largest CSV upload accepted
+    MAX_CONTENT_LENGTH = 2 * 1024 * 1024

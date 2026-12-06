@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""
-Generates sql/03_data.sql: the shared exercise library every account sees
-(MuscleGroup, Exercise, AlsoWorks, ExerciseInstruction). No users, routines,
-or workouts are seeded; people register and import their own history
-(for example a Hevy CSV export) from the Import / Export page.
-
-The library comes from the dataset named in our proposal:
-https://github.com/hasaneyldrm/exercises-dataset
-(MIT licensed; we only use names, muscles, equipment, and English steps).
-
-Usage: python3 scripts/generate_data.py
-"""
 import datetime as dt
 import json
 from pathlib import Path
@@ -19,11 +7,6 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "scripts" / "source_data" / "exercises_raw.json"
 OUTPUT = ROOT / "sql" / "03_data.sql"
 
-# ---------------------------------------------------------------------------
-# Exercise library
-# ---------------------------------------------------------------------------
-# The source mixes two vocabularies (target muscles vs. free-text secondary
-# muscles), so both are mapped onto one canonical list of muscle groups.
 MUSCLE_MAP = {
     "abs": "Abs", "core": "Abs", "abdominals": "Abs", "lower abs": "Abs",
     "obliques": "Obliques",
@@ -94,9 +77,6 @@ def load_library():
     return muscles, muscle_id, exercises, also_works, instructions
 
 
-# ---------------------------------------------------------------------------
-# SQL helpers
-# ---------------------------------------------------------------------------
 def sql_value(v):
     if v is None:
         return "NULL"
@@ -112,16 +92,13 @@ def sql_value(v):
 
 
 def insert_statements(table, columns, rows, batch=1000):
-    out = [f"-- {table}: {len(rows)} rows"]
+    out = []
     for i in range(0, len(rows), batch):
         values = ",\n".join("(" + ", ".join(sql_value(v) for v in row) + ")" for row in rows[i:i + batch])
         out.append(f"INSERT INTO {table} ({', '.join(columns)}) VALUES\n{values};")
     return "\n".join(out)
 
 
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
 def main():
     muscles, muscle_id, exercises, also_works, instructions = load_library()
     tables = [
