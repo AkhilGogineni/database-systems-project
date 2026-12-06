@@ -119,7 +119,6 @@ def new_exercise():
                 exercise_id = cur.lastrowid
                 execute("INSERT INTO CustomExercise (exercise_id, user_id) VALUES (%s, %s)",
                         (exercise_id, g.user["user_id"]))
-                # trg_alsoworks_not_primary rejects a secondary muscle equal to the primary one
                 for muscle_id in set(secondary):
                     execute("INSERT INTO AlsoWorks (exercise_id, muscle_group_id) VALUES (%s, %s)",
                             (exercise_id, muscle_id))

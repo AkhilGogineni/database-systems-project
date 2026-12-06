@@ -10,7 +10,6 @@ from .workouts import load_exercises, owned_workout
 bp = Blueprint("history", __name__)
 
 PAGE_SIZE = 20
-# ORDER BY can't take a placeholder, so only these exact clauses are allowed
 SORTS = {"newest": "w.start_time DESC", "oldest": "w.start_time ASC"}
 
 HISTORY_SQL = (
@@ -93,7 +92,6 @@ def edit(workout_id):
         flash(str(exc), "error")
         return redirect(url_for("history.detail", workout_id=workout_id))
     try:
-        # chk_workout_times rejects an end time before the start time
         execute("UPDATE Workout SET title = %s, start_time = %s, end_time = %s "
                 "WHERE workout_id = %s AND user_id = %s",
                 (title, start, end, workout_id, g.user["user_id"]))
@@ -110,7 +108,6 @@ def swap_exercise(workout_id, position):
     owned_workout(workout_id)
     try:
         exercise_id = optional_int(request.form.get("exercise_id"), "Exercise")
-        # trg_we_custom_exercise_owner_upd rejects another user's custom exercise
         execute("UPDATE WorkoutExercise SET exercise_id = %s WHERE workout_id = %s AND position = %s",
                 (exercise_id, workout_id, position))
     except (ValueError, pymysql.MySQLError) as exc:
@@ -124,7 +121,6 @@ def swap_exercise(workout_id, position):
 @login_required
 def delete(workout_id):
     owned_workout(workout_id)
-    # its exercises and sets are removed by ON DELETE CASCADE
     execute("DELETE FROM Workout WHERE workout_id = %s AND user_id = %s",
             (workout_id, g.user["user_id"]))
     flash("Workout deleted.", "success")

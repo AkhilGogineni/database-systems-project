@@ -10,13 +10,11 @@ COLUMNS = ["title", "start_time", "end_time", "description", "exercise_title", "
            "exercise_notes", "set_index", "set_type", "weight_lbs", "reps", "distance_miles",
            "duration_seconds", "rpe"]
 SET_TYPES = ("warmup", "normal", "dropset", "failure")
-DATE_FORMAT = "%d %b %Y, %H:%M"          # 1 Oct 2026, 12:44
+DATE_FORMAT = "%d %b %Y, %H:%M"
 LB_PER_KG = 2.20462
 METERS_PER_MILE = 1609.344
 FORMULA_CHARS = ("=", "+", "-", "@")
 
-# Hevy exercise names that match an exercise already in our library.
-# Names not listed here (and not an exact library name) become a custom exercise.
 LIBRARY_NAMES = {
     "Bench Press (Barbell)": "Barbell Bench Press",
     "Bench Press (Dumbbell)": "Dumbbell Bench Press",
@@ -96,7 +94,6 @@ LIBRARY_NAMES = {
     "Back Extension (Machine)": "Lever Back Extension",
 }
 
-# For exercises we have to create: first keyword found in the name picks the muscle group.
 MUSCLE_KEYWORDS = [
     ("stair", "Cardiovascular System"), ("treadmill", "Cardiovascular System"),
     ("running", "Cardiovascular System"), ("cycling", "Cardiovascular System"),
@@ -199,8 +196,8 @@ def read_csv(text_data, max_rows=20000):
         raise HevyError(f"Please import at most {max_rows} rows at a time.")
 
     workouts, errors = {}, []
-    last = {}  # workout key -> (exercise name, set_index) of the previous row
-    for line, raw in enumerate(rows, start=2):  # line 1 is the header
+    last = {}
+    for line, raw in enumerate(rows, start=2):
         try:
             start = parse_time(raw["start_time"], "start_time")
             if start is None:
@@ -219,7 +216,6 @@ def read_csv(text_data, max_rows=20000):
             distance = number(raw["distance_miles"], "distance_miles")
             duration = number(raw["duration_seconds"], "duration_seconds", whole=True)
             if reps is not None:
-                # Hevy writes 0 for time/distance on ordinary lifting sets
                 distance = distance or None
                 duration = duration or None
             superset = number(raw["superset_id"], "superset_id", whole=True)
@@ -273,13 +269,13 @@ def write_csv(rows, unit):
         return str(int(value)) if value == int(value) else str(value)
 
     def when(value):
-        return f"{value.day} {value:%b %Y, %H:%M}" if value else ""   # Hevy: no leading zero on the day
+        return f"{value.day} {value:%b %Y, %H:%M}" if value else ""
 
     lines = [",".join(quoted(c) for c in COLUMNS)]
     for r in rows:
         weight = r["weight"]
         if weight is not None and unit == "kg":
-            weight = round(float(weight) * LB_PER_KG * 20) / 20   # nearest 0.05 lb undoes kg rounding
+            weight = round(float(weight) * LB_PER_KG * 20) / 20
         lines.append(",".join([
             quoted(r["title"]), quoted(when(r["start_time"])), quoted(when(r["end_time"])),
             quoted(r["description"]), quoted(r["exercise"]),

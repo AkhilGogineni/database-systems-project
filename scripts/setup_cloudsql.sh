@@ -1,18 +1,4 @@
 #!/usr/bin/env bash
-# Creates Lite's shared Cloud SQL (MySQL 8) database and loads everything into it.
-#
-# Prerequisites
-#   - gcloud CLI, signed in:            gcloud auth login
-#   - a GCP project with billing (education credits work)
-#   - mysql client and cloud-sql-proxy: brew install mysql-client cloud-sql-proxy
-#
-# Usage (from the repo root)
-#   PROJECT_ID=my-project \
-#   DB_ROOT_PASSWORD='...' APP_DB_PASSWORD='...' DEV_TEMP_PASSWORD='...' \
-#   ./scripts/setup_cloudsql.sh
-#
-# DEV_TEMP_PASSWORD is the first-login password for akhil, pranav, and william;
-# MySQL forces each of them to choose a new one the first time they connect.
 set -euo pipefail
 
 : "${PROJECT_ID:?Set PROJECT_ID}"

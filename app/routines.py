@@ -108,7 +108,6 @@ def add_exercise(routine_id):
     try:
         with transaction():
             owned_routine(routine_id, for_update=True)
-            # CHECKs limit the targets; trg_has_custom_exercise_owner blocks other users' custom exercises
             execute("INSERT INTO Has (routine_id, exercise_id, position, target_sets, target_reps) "
                     "SELECT %s, %s, COALESCE(MAX(position), 0) + 1, %s, %s FROM Has WHERE routine_id = %s",
                     (routine_id, exercise_id, target_sets, target_reps, routine_id))
@@ -134,7 +133,6 @@ def remove_exercise(routine_id, exercise_id):
 @bp.route("/routines/<int:routine_id>/delete", methods=["POST"])
 @login_required
 def delete(routine_id):
-    # past workouts keep their data; Workout.routine_id becomes NULL (ON DELETE SET NULL)
     cur = execute("DELETE FROM Routine WHERE routine_id = %s AND user_id = %s",
                   (routine_id, g.user["user_id"]))
     if cur.rowcount == 0:
