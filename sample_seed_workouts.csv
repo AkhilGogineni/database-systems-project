@@ -1,0 +1,31 @@
+"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_lbs","reps","distance_miles","duration_seconds","rpe"
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Bench Press (Barbell)",,"",0,"warmup",95,10,,,
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Bench Press (Barbell)",,"",1,"normal",135,8,,,7
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Bench Press (Barbell)",,"",2,"normal",155,6,,,8
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Bench Press (Barbell)",,"",3,"normal",155,5,,,9
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Seated Row (Machine)",,"",0,"normal",120,10,,,7
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Seated Row (Machine)",,"",1,"normal",130,8,,,8
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Seated Row (Machine)",,"",2,"normal",130,8,,,8.5
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Lateral Raise (Dumbbell)",,"",0,"normal",20,12,,,7
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Lateral Raise (Dumbbell)",,"",1,"normal",20,10,,,8
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Triceps Rope Pushdown",,"",0,"normal",40,12,,,7
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Triceps Rope Pushdown",,"",1,"normal",45,10,,,8
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Bicep Curl (Dumbbell)",,"",0,"normal",30,10,,,7
+"Sample Upper","15 Sep 2026, 18:00","15 Sep 2026, 18:55","Dummy seed workout for graders","Bicep Curl (Dumbbell)",,"",1,"normal",30,8,,,8
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Squat (Barbell)",,"",0,"warmup",135,8,,,
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Squat (Barbell)",,"",1,"normal",185,5,,,7.5
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Squat (Barbell)",,"",2,"normal",205,5,,,8
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Squat (Barbell)",,"",3,"normal",205,4,,,9
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Romanian Deadlift (Barbell)",,"",0,"normal",135,8,,,7
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Romanian Deadlift (Barbell)",,"",1,"normal",155,8,,,8
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Leg Extension (Machine)",,"Seat on notch 4",0,"normal",100,12,,,7
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Leg Extension (Machine)",,"Seat on notch 4",1,"normal",110,10,,,8
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Lying Leg Curl (Machine)",,"",0,"normal",80,10,,,7
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Lying Leg Curl (Machine)",,"",1,"normal",90,8,,,8
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Seated Calf Raise",,"",0,"normal",90,12,,,7
+"Sample Lower","17 Sep 2026, 17:30","17 Sep 2026, 18:25","","Seated Calf Raise",,"",1,"normal",100,10,,,8
+"Sample Cardio + Core","19 Sep 2026, 07:15","19 Sep 2026, 07:50","Easy morning session","Run",,"",0,"normal",,,2.5,1500,
+"Sample Cardio + Core","19 Sep 2026, 07:15","19 Sep 2026, 07:50","Easy morning session","Crunch",,"",0,"normal",,15,,,
+"Sample Cardio + Core","19 Sep 2026, 07:15","19 Sep 2026, 07:50","Easy morning session","Crunch",,"",1,"normal",,15,,,
+"Sample Cardio + Core","19 Sep 2026, 07:15","19 Sep 2026, 07:50","Easy morning session","Plank",,"",0,"normal",,,,45,
+"Sample Cardio + Core","19 Sep 2026, 07:15","19 Sep 2026, 07:50","Easy morning session","Plank",,"",1,"normal",,,,60,
